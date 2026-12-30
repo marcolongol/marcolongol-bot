@@ -56,3 +56,6 @@ __pycache__
 .coverage
 /reports
 /apps/bot/chart/charts/*.tgz
+
+# The owner's local notes and decision records
+/docs/

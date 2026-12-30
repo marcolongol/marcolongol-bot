@@ -1,7 +1,6 @@
 # AGENTS.md
 
-Rules for coding agents. Read [PROJECT.md](PROJECT.md) for goals, scope and architecture,
-and [docs/decisions](docs/decisions/README.md) for the reasons.
+Rules for coding agents. Read [PROJECT.md](PROJECT.md) for goals, scope and architecture.
 
 @PROJECT.md
 
@@ -41,11 +40,14 @@ code, Dockerfile, Tiltfile or CI yet.
 
 ## Decisions
 
-- Each decision has a record in `docs/decisions/`. `accepted` means the owner chose it.
+- `docs/` is the owner's local folder and is ignored by git. **Never commit it or link to
+  it** from committed files. It may be missing in a fresh clone.
+- When it's there, each decision has a record in `docs/decisions/`. `accepted` means the owner chose it.
   `assumed` means an agent picked a default and the owner hasn't objected.
 - Never reverse an `accepted` decision without asking.
 - **Tell the owner about every new implicit decision before implementing it**, then add a
-  record and a row in the index.
+  record and a row in the index. Put anything other agents must follow in this file or
+  PROJECT.md too.
 
 ## Scaffolding
 

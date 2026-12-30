@@ -13,7 +13,7 @@ See the root `AGENTS.md` for general rules and `PROJECT.md` for the burndown rul
 - Store and compare times with a time zone. Days are cut in the configured time zone.
 - Test the calculation with made-up changelogs: scope added, issue reopened, estimate
   changed, unestimated issue, weekend, subtask ignored, issue removed.
-- Match the reference chart in `docs/assets/burndown-reference.png`, and look at the
+- Match the reference chart in `burndown-reference.png`, and look at the
   output after changing the drawing.
 - It's versioned on its own (`libs` release group), so a report change is a
   `feat(sprint-reports)` or `fix(sprint-reports)` commit.

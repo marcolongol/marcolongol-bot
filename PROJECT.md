@@ -6,8 +6,7 @@ A Webex bot that watches the active sprint of a Jira board and shows the team ho
 going, both on a schedule and on request. It must be able to move to Slack or Discord
 without changes to the report logic.
 
-We found no ready-made Webex bot that does this
-([record](docs/decisions/0001-build-our-own-bot.md)).
+We found no ready-made Webex bot that does this.
 
 ## Version 1
 
@@ -59,7 +58,7 @@ the first real chart with Jira's before trusting it.
 
 ## Chart style
 
-![Reference burndown chart with made-up data](docs/assets/burndown-reference.png)
+![Reference burndown chart with made-up data](libs/sprint-reports/burndown-reference.png)
 
 This image is the visual reference (made-up data). Keep: a headline that states the
 result, the key numbers below it, points above a smaller issue panel, a blue line over a
