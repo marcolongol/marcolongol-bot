@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 ---
-# Versions, changelogs, tags and GitHub releases from conventional commits, then
-# publishes the image and the chart to GHCR. Dry run by default.
+# Versions, changelogs, tags and GitHub releases from conventional commits. A separate
+# job then publishes to GHCR what isn't there yet, so a failed publish can be run again
+# without a new version. Dry run by default.
 name: Release
 
 on:
@@ -51,15 +52,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm exec nx release --skip-publish --dry-run --verbose --dockerVersionScheme=production
+      - run: pnpm exec nx release --skip-publish --dry-run --verbose
 
-  release:
+  version:
     if: ${{ !inputs.dryRun }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      packages: write
+    outputs:
+      sha: ${{ steps.release.outputs.sha }}
     steps:
       - name: Only release from main
         if: github.ref != 'refs/heads/main'
@@ -124,14 +126,61 @@ jobs:
           git config user.name "${APP_SLUG}[bot]"
           git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
 
-      # Before versioning, so a failed login leaves nothing half released. Helm reads
-      # Docker's logins too.
+      # Version, changelog, commit, tag, push and GitHub releases
+      - name: Release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          pnpm exec nx release --skip-publish --verbose
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: '4.3.3'
+
+      - run: pnpm install --frozen-lockfile
+
+      # Helm reads Docker's logins too
       - name: Log in to GHCR
         env:
           GHCR_TOKEN: ${{ github.token }}
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
-      - name: Release
+      - name: Publish the image
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: pnpm exec nx release --yes --verbose --dockerVersionScheme=production
+          IMAGE: ghcr.io/marcolongol/marcolongol-bot
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' apps/bot/pyproject.toml)"
+          if found="$(docker manifest inspect "$IMAGE:$version" 2>&1)"; then
+            echo "$IMAGE:$version is already published"
+            exit 0
+          fi
+          # Any other error could hide an image that is there: never overwrite one
+          grep -qE 'no such manifest|manifest unknown' <<< "$found" || { echo "$found"; exit 1; }
+          docker build -f apps/bot/Dockerfile -t "$IMAGE:$version" .
+          docker push "$IMAGE:$version"
+
+      # Skips a version that is already there
+      - name: Publish the chart
+        run: pnpm exec nx release publish --groups=charts --verbose

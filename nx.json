@@ -51,13 +51,7 @@
       },
       "app": {
         "projects": ["bot"],
-        "projectsRelationship": "independent",
-        "docker": {
-          "groupPreVersionCommand": "pnpm nx run bot:docker:build",
-          "versionSchemes": {
-            "production": "{versionActionsVersion}"
-          }
-        }
+        "projectsRelationship": "independent"
       },
       "charts": {
         "projects": ["tag:helm-chart"],
