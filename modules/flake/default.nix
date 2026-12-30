@@ -10,7 +10,8 @@
       name = "marcolongol-bot";
 
       packages = [
-        pkgs.nodejs_24
+        # The same version as CI. Renovate updates .nvmrc.
+        pkgs."nodejs_${lib.fileContents ../../.nvmrc}"
         # Matches `packageManager` in package.json.
         pkgs.pnpm_12
         # Errbot doesn't declare support for anything newer.

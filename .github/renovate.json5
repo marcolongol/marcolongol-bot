@@ -36,6 +36,12 @@
       automerge: false,
     },
     {
+      description: 'The dev shell reads .nvmrc and fails to load until nixpkgs has that Node version, so ask first',
+      matchPackageNames: ['node'],
+      matchUpdateTypes: ['major'],
+      dependencyDashboardApproval: true,
+    },
+    {
       description: 'uv in the image and in CI move together',
       groupName: 'uv',
       matchPackageNames: ['ghcr.io/astral-sh/uv', 'astral-sh/uv'],
