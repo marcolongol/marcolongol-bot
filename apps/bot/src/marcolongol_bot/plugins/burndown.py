@@ -16,8 +16,8 @@ HELP = """\
 **Hi! I share sprint burndowns from Jira.** Ask me like this: `{p}burndown`
 
 - `burndown` shows how this space's sprint is going
-- `burndown NAME` does the same for another board
-- `boards` lists the boards I know
+
+Each board stays in its own space, so I can't share it in a direct message.
 
 **Admins can also set up a space:**
 
@@ -43,15 +43,14 @@ class Burndown(BotPlugin):
 
     @botcmd
     def burndown(self, msg: Message, args: str) -> str | None:
-        """Show the burndown of this space's board, or of a board by name"""
-        name = args.strip()
-        if name:
-            link = next((k for k in self._links() if _same(k["name"], name)), None)
-        else:
-            link = self.get(_space_id(msg.frm.room)) if msg.is_group else None
+        """Show the burndown of this space's board"""
+        # Only the space it's linked in may see a board, so never name others here.
+        if not msg.is_group:
+            return "I only share a board in its own space. Please ask me there."
+        link = self.get(_space_id(msg.frm.room))
         if not link:
-            return self._known_boards()
-        self._post(msg.frm.room if msg.is_group else msg.frm, link)
+            return "This space has no board yet. An admin can link one."
+        self._post(msg.frm.room, link)
         return None
 
     @botcmd
@@ -59,11 +58,6 @@ class Burndown(BotPlugin):
         """Show what the bot can do"""
         # Errbot's own help also lists its internals, so config.py turns it off.
         return HELP.format(p=self._prefix)
-
-    @botcmd
-    def boards(self, msg: Message, args: str) -> str:
-        """List the boards you can ask about"""
-        return self._known_boards()
 
     @botcmd(admin_only=True)
     def link(self, msg: Message, args: str) -> Iterator[str]:
@@ -78,11 +72,6 @@ class Burndown(BotPlugin):
                 f"Try `{self._prefix}link 123 payments`: the number after `/boards/` in"
                 " the board's address, then a short name for it."
             )
-            return
-        if any(
-            _same(k["name"], name) and k["board"] != int(board) for k in self._links()
-        ):
-            yield f"Another board is already called {name}. Pick a different name."
             return
         try:
             self._jira.active_sprints(int(board))
@@ -176,20 +165,6 @@ class Burndown(BotPlugin):
         file.seek(0)
         self.send_stream_request(to, file, "burndown.png", len(png), "image/png")
 
-    def _links(self) -> list[dict[str, Any]]:
-        return list(self.values())
-
-    def _known_boards(self) -> str:
-        names = sorted(
-            {k["name"].casefold(): k["name"] for k in self._links()}.values()
-        )
-        if not names:
-            return "I don't know any boards yet. An admin can link one in a space."
-        return (
-            f"I know these boards: {', '.join(names)}."
-            f" To see one, try `{self._prefix}burndown {names[0]}`."
-        )
-
     def _when(self, schedule: str | None) -> str:
         if not schedule:
             return "I won't post on a schedule here."
@@ -210,7 +185,3 @@ class Burndown(BotPlugin):
 def _space_id(room: Room) -> str:
     # Webex names a room by its title, which can change, but gives it an ID too.
     return str(getattr(room, "id", None) or room)
-
-
-def _same(a: str, b: str) -> bool:
-    return a.casefold() == b.casefold()
