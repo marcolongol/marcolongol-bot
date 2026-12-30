@@ -14,18 +14,18 @@ from marcolongol_bot.schedule import Schedule
 
 DEFAULT_SCHEDULE = "mon-fri 09:00"
 HELP = """\
-**I post sprint burndowns from Jira.**
+**Hi! I share sprint burndowns from Jira.** Ask me like this: `{p}burndown`
 
-- `{p}burndown` - the burndown of this space's board
-- `{p}burndown NAME` - the burndown of another linked board
-- `{p}boards` - the boards you can ask about
+- `burndown` shows how this space's sprint is going
+- `burndown NAME` does the same for another board
+- `boards` lists the boards I know
 
-**Admins, in the space it's for:**
+**Admins can also set up a space:**
 
-- `{p}link 123 NAME` - link a Jira board, by the number after `/boards/` in its address
-- `{p}unlink` - unlink the board and stop its posts
-- `{p}schedule` - show when I post here
-- `{p}schedule mon-fri 09:00` - change it, or use `off`
+- `link 123 NAME` connects a Jira board; the number is in its web address
+- `unlink` disconnects the board and stops the scheduled posts
+- `schedule` tells you when I post here
+- `schedule mon-fri 09:00` changes that, and `schedule off` stops it
 """
 JIRA_FAILED = "I couldn't read that board from Jira. Please try again later."
 
@@ -98,24 +98,24 @@ class Burndown(BotPlugin):
         old = self.get(space)
         schedule = old["schedule"] if old else DEFAULT_SCHEDULE
         self[space] = {"board": int(board), "name": name, "schedule": schedule}
-        yield f"Linked {name} to this space. {self._when(schedule)}"
+        yield f"Done, this space now follows {name}. {self._when(schedule)}"
 
     @botcmd(admin_only=True)
     def unlink(self, msg: Message, args: str) -> str:
         """Unlink this space's board and stop its posts"""
         space = _space_id(msg.frm.room) if msg.is_group else None
         if space not in self:
-            return "No board is linked here."
+            return "This space has no board yet."
         name = self[space]["name"]
         del self[space]
-        return f"Unlinked {name}. I won't post here anymore."
+        return f"Done, this space no longer follows {name}. I've stopped posting here."
 
     @botcmd(admin_only=True)
     def schedule(self, msg: Message, args: str) -> str:
         """Show or set when this space gets its report: mon-fri 09:00, or off"""
         space = _space_id(msg.frm.room) if msg.is_group else None
         if space not in self:
-            return "No board is linked here."
+            return "This space has no board yet."
         text = " ".join(args.lower().split())
         if text:
             if text != "off":
@@ -155,7 +155,7 @@ class Burndown(BotPlugin):
             self.send(to, JIRA_FAILED)
             return
         if not posts and not scheduled:
-            self.send(to, f"{link['name']} has no active sprint.")
+            self.send(to, f"{link['name']} has no active sprint right now.")
         try:
             for number, (text, png) in enumerate(posts, 1):
                 self._send_chart(to, text, png, number)
@@ -190,20 +190,27 @@ class Burndown(BotPlugin):
             {k["name"].casefold(): k["name"] for k in self._links()}.values()
         )
         if not names:
-            return "No boards are linked yet. An admin can link one in a space."
-        return f"Try `{self._prefix}burndown NAME` with one of: {', '.join(names)}."
+            return "I don't know any boards yet. An admin can link one in a space."
+        return (
+            f"I know these boards: {', '.join(names)}."
+            f" To see one, try `{self._prefix}burndown {names[0]}`."
+        )
 
     def _when(self, schedule: str | None) -> str:
         if not schedule:
-            return "Scheduled posts are off."
-        return f"I post here {schedule} ({self.bot_config.BOT_TIME_ZONE})."
+            return "I won't post on a schedule here."
+        days, at = schedule.split()
+        days = days.title().replace(",", ", ")
+        zone = self.bot_config.BOT_TIME_ZONE
+        return f"I'll post the burndown here {days} at {at} ({zone} time)."
 
     def _now(self) -> datetime:
         return datetime.now(self.bot_config.BOT_TIME_ZONE)
 
     @property
     def _prefix(self) -> str:
-        return str(self.bot_config.BOT_PREFIX)
+        prefix = str(self.bot_config.BOT_PREFIX)
+        return prefix if prefix == "!" else f"@{prefix}"  # Reads as a mention.
 
 
 def _space_id(room: Room) -> str:

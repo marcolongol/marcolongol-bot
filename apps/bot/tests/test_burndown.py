@@ -100,7 +100,7 @@ def silent(chat):
 
 
 def test_link_then_ask_in_the_space(chat):
-    assert "Linked payments" in chat("!link 12 payments")
+    assert "now follows payments" in chat("!link 12 payments")
     assert "ideal line" in chat("!burndown", COLLEAGUE)
     assert chat.next().startswith(b"\x89PNG")
     assert chat.plugin._jira.asked == [12, 12]
@@ -146,18 +146,18 @@ def test_link_checks_its_input_and_the_board(chat):
 
 def test_relinking_keeps_the_schedule(chat):
     chat("!link 12 payments")
-    assert "mon 10:30" in chat("!schedule Mon 10:30")
-    assert "mon 10:30" in chat("!link 13 checkout")
-    assert "off" in chat("!schedule off")
+    assert "Mon at 10:30" in chat("!schedule Mon 10:30")
+    assert "Mon at 10:30" in chat("!link 13 checkout")
+    assert "won't post" in chat("!schedule off")
     assert "schedule mon-fri" in chat("!schedule whenever")
-    assert "off" in chat("!schedule")
+    assert "won't post" in chat("!schedule")
 
 
 def test_unlink(chat):
-    assert "No board" in chat("!unlink")
+    assert "no board" in chat("!unlink")
     chat("!link 12 payments")
-    assert "Unlinked payments" in chat("!unlink")
-    assert "No boards" in chat("!burndown")
+    assert "no longer follows payments" in chat("!unlink")
+    assert "any boards" in chat("!burndown")
 
 
 def test_jira_trouble_stays_out_of_the_chat(chat):
@@ -220,6 +220,7 @@ def test_time_zone_is_the_containers(monkeypatch, tmp_path):
         "Sprint burndown",
         "Sprint Bot, burndown",
         "!burndown",
+        "@Sprint Bot burndown",
     ],
 )
 def test_webex_mentions(monkeypatch, tmp_path, text):
@@ -278,5 +279,10 @@ def test_sending_trouble_stays_out_of_the_chat(chat, monkeypatch):
 def test_help_shows_only_our_commands(chat):
     text = chat("!help", COLLEAGUE)
     for command in ("burndown", "boards", "link", "unlink", "schedule"):
-        assert f"!{command}" in text
+        assert f"{command} " in text
     assert "rrbot" not in text and "about" not in text.replace("ask about", "")
+
+
+def test_commands_read_as_mentions(chat):
+    chat.plugin.bot_config.BOT_PREFIX = "Sprint Bot "
+    assert "@Sprint Bot burndown" in chat.plugin.help(None, "")

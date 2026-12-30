@@ -48,7 +48,8 @@ else:
     # In a space, Webex only delivers messages that mention the bot, and they start
     # with its name. People can shorten a mention to the first word.
     _name = WebexAPI(BOT_IDENTITY["TOKEN"]).people.me().displayName
-    _names = (_name, _name.split()[0])
+    _first = _name.split()[0]
+    _names = (_name, _first, f"@{_name}", f"@{_first}")
     BOT_PREFIX = f"{_name} "
     BOT_ALT_PREFIXES = (*_names, *(f"{n} !" for n in _names), "!")
     BOT_ALT_PREFIX_SEPARATORS = (",", ":", " ")
