@@ -5,10 +5,10 @@ import runpy
 from datetime import datetime, timedelta
 from pathlib import Path
 from queue import Empty
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
-from errbot.backends.base import Message, Stream
+from errbot.backends.base import Message
 from errbot.backends.test import (
     TestBackend,
     TestBot,
@@ -47,6 +47,8 @@ extra_config = {
         "ACCESS_CONTROLS_DEFAULT",
     )
 }
+# Errbot's test helper needs its echo command, from Utils.
+extra_config["CORE_PLUGINS"] = (*CONFIG["CORE_PLUGINS"], "Utils")
 ADMIN, COLLEAGUE, OUTSIDER = "@you@example.com", "@ana@example.com", "@eve@evil.test"
 
 
@@ -251,14 +253,30 @@ def test_links_survive_a_restart(chat):
     assert saved.get("team")["name"] == "payments"
 
 
-def test_the_upload_file_lasts_until_the_backend_closes_it(chat):
-    # The Webex backend reads the file by name on another thread, then closes it.
-    streams = []
-    chat.plugin.send_stream_request = lambda to, file, *rest: streams.append(
-        Stream(to, file, *rest)
-    )
-    chat.plugin._send_png(TestPerson(ADMIN), b"\x89PNG", 1)
-    path = Path(streams[0].raw.name)
-    assert path.read_bytes() == b"\x89PNG"
-    streams[0].close()
-    assert not path.exists()
+def test_webex_gets_text_and_chart_in_one_message(chat, monkeypatch):
+    sent = []
+
+    def create(roomId, markdown, files):
+        sent.append((roomId, markdown, Path(files[0]).read_bytes()))
+
+    webex = Mock(**{"messages.create": create})
+    monkeypatch.setattr(chat.plugin._bot, "webex_teams_api", webex, raising=False)
+    space = Mock(**{"room.id": "space-1"})
+    chat.plugin._post(space, {"board": 12, "name": "payments"})
+    [(room, text, png)] = sent
+    assert room == "space-1" and "ideal line" in text
+    assert png.startswith(b"\x89PNG")
+
+
+def test_sending_trouble_stays_out_of_the_chat(chat, monkeypatch):
+    chat("!link 12 payments")
+    broken = Mock(side_effect=RuntimeError("private"))
+    monkeypatch.setattr(chat.plugin, "_send_chart", broken)
+    assert chat("!burndown") == "I couldn't post the chart. Please try again later."
+
+
+def test_help_shows_only_our_commands(chat):
+    text = chat("!help", COLLEAGUE)
+    for command in ("burndown", "boards", "link", "unlink", "schedule"):
+        assert f"!{command}" in text
+    assert "rrbot" not in text and "about" not in text.replace("ask about", "")

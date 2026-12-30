@@ -8,6 +8,9 @@ for general rules and `PROJECT.md` for behavior.
 - Use Errbot's generic API only (`botcmd`, `start_poller`, `send`, `send_stream_request`,
   plugin storage). Anything Webex-only blocks the move to Slack or Discord; if it can't be
   avoided, tell the owner first.
+  One exception so far: `_send_chart` calls Webex directly to keep text and chart in one
+  message, and falls back to two messages elsewhere.
+- A new command also needs a line in `HELP`: Errbot's own help is off.
 - Permissions are Errbot's access rules in `config.py`: company domains by default, plus
   `admin_only=True` on commands that change something. A sender without an email is refused.
 - Catch errors around every Jira call: Errbot shows the text of an uncaught one in chat.

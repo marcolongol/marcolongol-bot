@@ -30,8 +30,9 @@ BOT_EXTRA_PLUGIN_DIR = str(_package / "plugins")
 STORAGE = "File"
 BOT_EXTRA_STORAGE_PLUGINS_DIR = str(_package / "storage")
 
-# The others include a web server and installing plugins from chat.
-CORE_PLUGINS = ("ACLs", "CommandNotFoundFilter", "Help")
+# The others include a web server and installing plugins from chat. Our plugin has its
+# own help, because Errbot's also lists its internals.
+CORE_PLUGINS = ("ACLs", "CommandNotFoundFilter")
 BOT_ADMINS = tuple(_admins)
 BOT_TIME_ZONE = _time_zone()
 

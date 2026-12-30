@@ -1,8 +1,9 @@
 import os
 from collections.abc import Iterator
 from datetime import datetime, timedelta
+from io import BytesIO
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from errbot import BotPlugin, botcmd
@@ -12,6 +13,20 @@ from sprint_reports import Jira, burndown, headline, render
 from marcolongol_bot.schedule import Schedule
 
 DEFAULT_SCHEDULE = "mon-fri 09:00"
+HELP = """\
+**I post sprint burndowns from Jira.**
+
+- `{p}burndown` - the burndown of this space's board
+- `{p}burndown NAME` - the burndown of another linked board
+- `{p}boards` - the boards you can ask about
+
+**Admins, in the space it's for:**
+
+- `{p}link 123 NAME` - link a Jira board, by the number after `/boards/` in its address
+- `{p}unlink` - unlink the board and stop its posts
+- `{p}schedule` - show when I post here
+- `{p}schedule mon-fri 09:00` - change it, or use `off`
+"""
 JIRA_FAILED = "I couldn't read that board from Jira. Please try again later."
 
 
@@ -39,6 +54,12 @@ class Burndown(BotPlugin):
             return self._known_boards()
         self._post(msg.frm.room if msg.is_group else msg.frm, link)
         return None
+
+    @botcmd
+    def help(self, msg: Message, args: str) -> str:
+        """Show what the bot can do"""
+        # Errbot's own help also lists its internals, so config.py turns it off.
+        return HELP.format(p=self._prefix)
 
     @botcmd
     def boards(self, msg: Message, args: str) -> str:
@@ -135,22 +156,31 @@ class Burndown(BotPlugin):
             return
         if not posts and not scheduled:
             self.send(to, f"{link['name']} has no active sprint.")
-        for number, (text, png) in enumerate(posts, 1):
-            self.send(to, text)
-            self._send_png(to, png, number)
+        try:
+            for number, (text, png) in enumerate(posts, 1):
+                self._send_chart(to, text, png, number)
+        except Exception:
+            self.log.exception("Couldn't send the chart of board %s", link["board"])
+            self.send(to, "I couldn't post the chart. Please try again later.")
 
-    def _send_png(self, to: Identifier, png: bytes, number: int) -> None:
+    def _send_chart(self, to: Identifier, text: str, png: bytes, number: int) -> None:
         if self.mode == "text":  # A terminal can't show it.
             path = Path(self.bot_config.BOT_DATA_DIR) / f"burndown-{number}.png"
             path.write_bytes(png)
-            self.send(to, f"Chart saved to {path}")
-            return
-        # The Webex backend uploads by file name, later, and closes the file when done.
-        # Closing deletes it.
-        file = NamedTemporaryFile(prefix="burndown-", suffix=".png")  # noqa: SIM115
-        file.write(png)
-        file.seek(0)
-        self.send_stream_request(to, file, "burndown.png", len(png), "image/png")
+            self.send(to, f"{text}\n\nChart saved to {path}")
+        elif webex := getattr(self._bot, "webex_teams_api", None):
+            # Errbot can only send a file on its own. This keeps both in one message.
+            with TemporaryDirectory() as folder:
+                path = Path(folder) / "burndown.png"
+                path.write_bytes(png)
+                webex.messages.create(
+                    roomId=to.room.id, markdown=text, files=[str(path)]
+                )
+        else:
+            self.send(to, text)
+            self.send_stream_request(
+                to, BytesIO(png), "burndown.png", len(png), "image/png"
+            )
 
     def _links(self) -> list[dict[str, Any]]:
         return list(self.values())
