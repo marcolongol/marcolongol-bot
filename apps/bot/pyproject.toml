@@ -21,6 +21,16 @@ indent-width = 4
   fixable = [ "ALL" ]
   unfixable = [ ]
 
+# Errbot has no type information.
+[[tool.mypy.overrides]]
+module = "errbot.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "marcolongol_bot.*"
+disallow_subclassing_any = false
+disallow_untyped_decorators = false
+
 [tool.uv.sources]
 sprint-reports = { workspace = true }
 
@@ -31,6 +41,7 @@ description = "Errbot plugin that posts sprint burndowns"
 requires-python = ">=3.13,<3.14"
 readme = "README.md"
 dependencies = [
+ "errbot==6.2.1",
  "sprint-reports",
 ]
 

@@ -6,9 +6,9 @@ Rules for coding agents. Read [PROJECT.md](PROJECT.md) for goals, scope and arch
 
 Don't add a `CLAUDE.md`: Claude Code reads `AGENTS.md` only when there is none.
 
-**Current state:** `libs/sprint-reports` works on made-up data but hasn't been compared with
-a real board. `apps/bot` holds only the generator's sample `hello` module. There is no
-container image, Tiltfile or CI yet.
+**Current state:** `libs/sprint-reports` works on a real board. `apps/bot` works in Errbot's
+text mode but hasn't been connected to Webex. There is no container image, Tiltfile or CI
+yet.
 
 ## Hard rules
 

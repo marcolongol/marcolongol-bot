@@ -1,0 +1,13 @@
+[Core]
+name = Burndown
+module = burndown
+
+[Documentation]
+description = Posts sprint burndowns, on request and on a schedule
+
+[Python]
+version = 3
+
+[Errbot]
+min = 6.2.1
+

@@ -1,0 +1,6 @@
+[Core]
+Name = File
+Module = file_storage
+
+[Documentation]
+Description = One file per plugin, safe to use from several threads

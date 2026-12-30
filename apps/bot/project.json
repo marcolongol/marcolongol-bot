@@ -4,6 +4,13 @@
   "projectType": "application",
   "sourceRoot": "apps/bot/src/marcolongol_bot",
   "targets": {
+    "serve": {
+      "executor": "@nxlv/python:run-commands",
+      "options": {
+        "command": "uv run --env-file ../../.env errbot",
+        "cwd": "{projectRoot}"
+      }
+    },
     "lock": {
       "executor": "@nxlv/python:lock",
       "options": {
