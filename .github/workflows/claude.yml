@@ -26,7 +26,7 @@ jobs:
       issues: write
     with:
       repo-context: >-
-        marcolongol-bot is a Webex bot that posts Jira sprint burndown charts. Follow AGENTS.md and PROJECT.md. The repo is public, so flag any private company data, names or secrets, and any call that could change data in Jira.
+        marcolongol-bot is a chat bot for software teams, on Webex for now. Its first feature is Jira sprint burndowns. Follow AGENTS.md and PROJECT.md. The repo is public, so flag any private company data, names or secrets, and any call that could change data in Jira.
     secrets:
       OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
       OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}

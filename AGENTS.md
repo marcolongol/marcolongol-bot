@@ -6,9 +6,8 @@ Rules for coding agents. Read [PROJECT.md](PROJECT.md) for goals, scope and arch
 
 Don't add a `CLAUDE.md`: Claude Code reads `AGENTS.md` only when there is none.
 
-**Current state:** `libs/sprint-reports` works on a real board. `apps/bot` works in Errbot's
-text mode and has posted a chart to a Webex test space. The image, chart and Tilt loop work on k3d.
-CI and the Release workflow run on GitHub.
+**Current state:** version 1 is released and runs in the owner's cluster. The burndown is the
+bot's only feature so far.
 
 ## Hard rules
 
@@ -28,11 +27,7 @@ CI and the Release workflow run on GitHub.
 
 ## Git
 
-- **Now, until the owner says the minimal version works:** commit directly to local
-  `main`, for history only. **Never push** unless the owner says so.
-- **After the scaffold, CI and a minimal working version exist, once the owner announces
-  the switch:** work on branches and open pull requests, as in `marcolongo.dev`. Never
-  push to `main`; never merge.
+- Work on branches and open pull requests. Never push to `main`; never merge.
 - Conventional Commits with the project as scope: `feat(bot): …`, `fix(sprint-reports): …`.
   They drive versions and changelogs.
 - Stage files by name, not with `git add -A`.
