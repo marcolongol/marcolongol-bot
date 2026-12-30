@@ -81,9 +81,6 @@
         "verbose": false,
         "debug": false
       }
-    },
-    "nx-release-publish": {
-      "executor": "nx:noop"
     }
   },
   "tags": ["scope:shared", "type:lib"],
