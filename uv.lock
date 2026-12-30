@@ -507,7 +507,7 @@ wheels = [
 
 [[package]]
 name = "marcolongol-bot"
-version = "0.0.0"
+version = "0.0.1"
 source = { editable = "apps/bot" }
 dependencies = [
     { name = "errbot" },
@@ -919,7 +919,7 @@ wheels = [
 
 [[package]]
 name = "sprint-reports"
-version = "0.0.0"
+version = "0.0.1"
 source = { editable = "libs/sprint-reports" }
 dependencies = [
     { name = "matplotlib" },

@@ -36,7 +36,7 @@ sprint-reports = { workspace = true }
 
 [project]
 name = "marcolongol-bot"
-version = "0.0.0"
+version = "0.0.1"
 description = "Errbot plugin that posts sprint burndowns"
 requires-python = ">=3.13,<3.14"
 readme = "README.md"

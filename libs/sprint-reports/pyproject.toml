@@ -23,7 +23,7 @@ indent-width = 4
 
 [project]
 name = "sprint-reports"
-version = "0.0.0"
+version = "0.0.1"
 description = "Sprint burndown data and charts from Jira"
 requires-python = ">=3.13,<3.14"
 readme = "README.md"
