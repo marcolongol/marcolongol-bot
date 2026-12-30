@@ -6,3 +6,4 @@
 pnpm-lock.yaml
 .venv
 /apps/bot/chart/templates
+CHANGELOG.md
