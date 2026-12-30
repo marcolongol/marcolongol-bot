@@ -7,8 +7,8 @@ Rules for coding agents. Read [PROJECT.md](PROJECT.md) for goals, scope and arch
 Don't add a `CLAUDE.md`: Claude Code reads `AGENTS.md` only when there is none.
 
 **Current state:** `libs/sprint-reports` works on a real board. `apps/bot` works in Errbot's
-text mode and has posted a chart to a Webex test space. There is no container image, Tiltfile or CI
-yet.
+text mode and has posted a chart to a Webex test space. The image, chart and Tilt loop work on k3d.
+CI is written but hasn't run on GitHub, and there is no release workflow yet.
 
 ## Hard rules
 
@@ -59,6 +59,7 @@ Check flags with `--help` and preview Nx generators with `--dry-run`; don't gues
 | Python project           | `nx g @nxlv/python:uv-project` (with `ruff`, `pytest`, `--srcDir`, `--buildSystem=uv`) |
 | Python dependency        | `nx run <project>:add --name <package>`; add `--local` for a workspace library         |
 | Python release setup     | `nx g @nxlv/python:enable-releases`                                                    |
+| Docker targets           | `nx add @nx/docker`                                                                    |
 | Helm setup               | `nx g @nx-extensions/helm:init --appVersion=project --release`                         |
 | Helm chart               | `nx g @nx-extensions/helm:chart --project=bot`                                         |
 | Errbot config and plugin | `errbot --init`, `errbot --new-plugin`                                                 |
@@ -88,6 +89,7 @@ generators run there.
 ## Before handing back
 
 - `pnpm nx run-many -t lint typecheck test build helm-lint helm-template`
+- `pnpm nx run bot:docker:build` after changing the image or dependencies
 - `pnpm nx format:check` and `nix fmt -- --check .`
 - Look at the rendered PNG after any chart change.
 - Check that links resolve, the docs agree with each other and nothing private slipped in.

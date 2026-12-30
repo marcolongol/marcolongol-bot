@@ -44,6 +44,11 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ .Values.existingSecret | default (include "marcolongol-bot.fullname" .) }}
+          {{- with .Values.timeZone }}
+          env:
+            - name: TZ
+              value: {{ . | quote }}
+          {{- end }}
           {{- with .Values.resources }}
           resources:
             {{- toYaml . | nindent 12 }}

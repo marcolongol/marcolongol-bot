@@ -93,6 +93,13 @@
         "verbose": false,
         "debug": false
       }
+    },
+    "docker:build": {
+      "dependsOn": [],
+      "options": {
+        "cwd": "{workspaceRoot}",
+        "command": "docker build -f apps/bot/Dockerfile ."
+      }
     }
   },
   "tags": ["scope:bot", "type:app"],

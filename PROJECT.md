@@ -141,7 +141,8 @@ default. Every project is versioned independently:
 2. **Scaffold** (done): flake, Nx workspace, both Python projects, Helm chart, all with CLIs.
 3. **Burndown library:** done, and matches Jira on a real board.
 4. **Bot:** works in Errbot's text mode; being tried in a Webex test space.
-5. **CI, image, Tilt loop and releases.** The owner then announces the switch to pull requests.
+5. **CI, image, Tilt loop and releases:** the image and Tilt loop work; CI runs once pushed;
+   releases are next. The owner then announces the switch to pull requests.
 6. **Deploy** from `homelab-cluster`, once the blocker above is cleared.
 
 ## Risks

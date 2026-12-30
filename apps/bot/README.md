@@ -34,7 +34,12 @@ to switch back.
 3. In the space, mention the bot: `@Bot link 123 payments`, then `@Bot burndown`. In a direct
    message, leave the mention out.
 
-The log in `apps/bot/tmp/` includes the messages people send to the bot.
+The log appears in the terminal. Stop other copies of the bot first: each one answers.
+
+## Try it in a local cluster
+
+`tilt up` from the repo root builds the image and installs the chart on the `k3d-dev` cluster,
+with the settings in `.env`. The bot connects to Webex, so stop other copies first.
 
 ## Settings
 

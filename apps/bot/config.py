@@ -55,6 +55,8 @@ else:
     BOT_ALT_PREFIX_SEPARATORS = (",", ":", " ")
     BOT_ALT_PREFIX_CASEINSENSITIVE = True
     BOT_PREFIX_OPTIONAL_ON_CHAT = True
+    # The backend logs every message it gets, with the sender.
+    logging.getLogger().addFilter(lambda r: not str(r.msg).startswith("Message from "))
 
 ACCESS_CONTROLS_DEFAULT = {"allowusers": (*BOT_ADMINS, *(f"*@{d}" for d in _domains))}
 # Admin commands act on the space they're sent in, so allow them in spaces.
@@ -65,6 +67,8 @@ BOT_DATA_DIR = os.environ.get(
     "BOT_DATA_DIR", str(Path(__file__).parent / "tmp" / BACKEND)
 )
 Path(BOT_DATA_DIR).mkdir(parents=True, exist_ok=True)
-BOT_LOG_FILE = str(Path(BOT_DATA_DIR) / "errbot.log")
+# The terminal is for chatting in text mode. Otherwise the log goes there, not to a file
+# that would grow forever.
+BOT_LOG_FILE = str(Path(BOT_DATA_DIR) / "errbot.log") if BACKEND == "Text" else None
 BOT_LOG_LEVEL = logging.INFO
 AUTOINSTALL_DEPS = False

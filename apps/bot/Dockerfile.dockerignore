@@ -1,0 +1,11 @@
+*
+!pyproject.toml
+!uv.lock
+!apps/bot/pyproject.toml
+!apps/bot/README.md
+!apps/bot/config.py
+!apps/bot/src
+!libs/sprint-reports/pyproject.toml
+!libs/sprint-reports/README.md
+!libs/sprint-reports/src
+**/__pycache__

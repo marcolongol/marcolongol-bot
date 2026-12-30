@@ -169,6 +169,9 @@ importers:
       '@nx-extensions/helm':
         specifier: ^2.0.1
         version: 2.0.1(nx@24.2.1)
+      '@nx/docker':
+        specifier: 24.2.1
+        version: 24.2.1(nx@24.2.1)
       '@nxlv/python':
         specifier: 23.6.0
         version: 23.6.0(@nx/devkit@24.2.1(nx@24.2.1))(bare-buffer@3.7.4)
@@ -227,6 +230,9 @@ packages:
     resolution: {integrity: sha512-i+Orxs5AFmweORmI10fk01dkzqdtl9krzQhmxyMZQosEQkccBXyumf0VtIXExgkP/hSe325c3ssYQY3bUwSDXQ==}
     peerDependencies:
       nx: '>= 23 <= 25 || ^24.2.0-0'
+
+  '@nx/docker@24.2.1':
+    resolution: {integrity: sha512-jBJOd0A1SpUGT4dUCzX0yp1QdcuV3sUW5bEnpv6p7sopA2M4tLlbAYeNmU/GJLzJVk36hNECFgATpP/L+XV2wg==}
 
   '@nx/nx-darwin-arm64@24.2.1':
     resolution: {integrity: sha512-BjcFVTEY+oxLek45dM018UWoqpTnXQSmLmcyK3lVODKMlod4DmhKsDLyBcwlNMSgrKngqx1nKVITp4p6ND1mFg==}
@@ -854,6 +860,13 @@ snapshots:
       semver: 7.8.6
       tslib: 2.9.1
       yargs-parser: 21.1.1
+
+  '@nx/docker@24.2.1(nx@24.2.1)':
+    dependencies:
+      '@nx/devkit': 24.2.1(nx@24.2.1)
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - nx
 
   '@nx/nx-darwin-arm64@24.2.1':
     optional: true

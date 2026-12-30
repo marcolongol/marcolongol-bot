@@ -1,6 +1,8 @@
 """Runs the plugin in a real Errbot with a fake Jira. All data is made up."""
 
+import logging
 import os
+import re
 import runpy
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -286,3 +288,26 @@ def test_help_shows_only_our_commands(chat):
 def test_commands_read_as_mentions(chat):
     chat.plugin.bot_config.BOT_PREFIX = "Sprint Bot "
     assert "@Sprint Bot burndown" in chat.plugin.help(None, "")
+
+
+def test_the_image_and_dev_shell_use_the_same_webex_backend():
+    root = Path(CONFIG_FILE).parents[2]
+    commits = [
+        set(re.findall(r"webex-teams(?:\.git#|/)([0-9a-f]{40})", file.read_text()))
+        for file in (root / "flake.nix", root / "apps/bot/Dockerfile")
+    ]
+    assert commits[0] == commits[1] and len(commits[0]) == 1
+
+
+def test_messages_stay_out_of_the_log(monkeypatch, tmp_path, caplog):
+    monkeypatch.setenv("BOT_BACKEND", "CiscoWebexTeams")
+    monkeypatch.setenv("WEBEX_TOKEN", "fake")
+    monkeypatch.setenv("BOT_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(logging.getLogger(), "filters", [])
+    with patch("webexpythonsdk.WebexAPI") as api:
+        api.return_value.people.me.return_value.displayName = "Sprint Bot"
+        runpy.run_path(CONFIG_FILE)
+    with caplog.at_level(logging.INFO):
+        logging.info("Message from ana@example.com: hello")
+        logging.info("WebSocket Opened")
+    assert caplog.messages == ["WebSocket Opened"]

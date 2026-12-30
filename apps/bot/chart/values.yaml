@@ -12,6 +12,10 @@ fullnameOverride: ''
 # it; the name defaults to the release's full name.
 existingSecret: ''
 
+# Time zone for schedules and chart days, such as Europe/London. Empty keeps the
+# container's own, which is UTC.
+timeZone: ''
+
 # Board links and schedules, mounted at /data.
 persistence:
   # Use this claim instead of creating one.

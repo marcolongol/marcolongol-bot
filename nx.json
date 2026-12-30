@@ -25,6 +25,17 @@
         "appVersion": "project",
         "remote": "oci://ghcr.io/marcolongol/charts"
       }
+    },
+    {
+      "plugin": "@nx/docker",
+      "options": {
+        "buildTarget": {
+          "name": "docker:build"
+        },
+        "runTarget": {
+          "name": "docker:run"
+        }
+      }
     }
   ],
   "release": {
