@@ -14,11 +14,12 @@ from matplotlib.ticker import MaxNLocator
 from .burndown import Burndown
 
 INK, MUTED, GRID, BASELINE = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-WEEKEND, BLUE, SURFACE = "#f5f5f5", "#257de0", "#ffffff"
+WEEKEND, BLUE, ORANGE, SURFACE = "#f5f5f5", "#257de0", "#f47230", "#ffffff"
+WIDTH, HEIGHT = 12, 7  # inches
 # DejaVu ships with matplotlib and covers characters Inter lacks.
 FONT = ["Inter", "DejaVu Sans"]
-# Keeps labels readable where they cross a line.
-HALO = [withStroke(linewidth=4, foreground=SURFACE)]
+# The fills below the line as they look on the page, for outlines that blend in.
+WASH, SLICE = "#e9f2fc", "#bdd7f5"
 
 for _file in (Path(__file__).parent / "fonts").glob("*.ttf"):
     font_manager.fontManager.addfont(_file)
@@ -62,25 +63,34 @@ def standup(b: Burndown) -> list[tuple[str, str]]:
         ),
     ]
     if b.closed_since:
-        # Monday looks back to Friday, so "yesterday" would be wrong.
-        one_day = b.closed_since == b.days[int(b.xs[-1])] - timedelta(1)
-        when = "yesterday" if one_day else f"since {b.closed_since:%A}"
         closed = _work(b, b.closed_points, b.closed_issues)
-        figures.insert(0, (f"Closed {when}", closed))
+        figures.insert(0, (f"Closed {_closed_when(b)}", closed))
     return figures
 
 
 def render(b: Burndown) -> bytes:
     # Figure instead of pyplot: pyplot keeps global state and isn't thread-safe.
-    figure = Figure(figsize=(12, 8), dpi=150, facecolor=SURFACE)
-    points = figure.add_axes((0.06, 0.324, 0.84, 0.385))
+    figure = Figure(figsize=(WIDTH, HEIGHT), dpi=150, facecolor=SURFACE)
+    points = figure.add_axes((0.06, 0.37, 0.84, 0.44))
     if any(b.points):
-        _panel(points, b, "Story points", b.points, large=True)
-        issues = figure.add_axes((0.06, 0.079, 0.84, 0.131))
-        _panel(issues, b, "Issues", b.issues, large=False)
+        _panel(
+            points,
+            b,
+            "Story points",
+            b.points,
+            b.closed_points,
+            b.ready_points,
+            large=True,
+        )
+        issues = figure.add_axes((0.06, 0.09, 0.84, 0.15))
+        _panel(
+            issues, b, "Issues", b.issues, b.closed_issues, b.ready_issues, large=False
+        )
     else:  # Nothing is estimated, so issues are all there is to show.
-        points.set_position((0.06, 0.079, 0.84, 0.63))
-        _panel(points, b, "Issues", b.issues, large=True)
+        points.set_position((0.06, 0.09, 0.84, 0.72))
+        _panel(
+            points, b, "Issues", b.issues, b.closed_issues, b.ready_issues, large=True
+        )
 
     for n, growth in b.added.items():
         points.annotate(
@@ -97,7 +107,7 @@ def render(b: Burndown) -> bytes:
     # A "$" in a sprint name would otherwise start a formula.
     figure.text(
         0.06,
-        0.934,
+        0.925,
         headline(b),
         color=INK,
         family=FONT,
@@ -105,12 +115,7 @@ def render(b: Burndown) -> bytes:
         weight="bold",
         parse_math=False,
     )
-    figure.text(0.06, 0.899, details(b), color=MUTED, family=FONT, fontsize=12.5)
-    for x, (label, value) in zip((0.06, 0.34, 0.62), standup(b), strict=False):
-        figure.text(
-            x, 0.845, label, color=MUTED, family=FONT, fontsize=11, parse_math=False
-        )
-        figure.text(x, 0.806, value, color=INK, family=FONT, fontsize=16, weight="bold")
+    figure.text(0.06, 0.885, details(b), color=MUTED, family=FONT, fontsize=12.5)
 
     out = BytesIO()
     figure.savefig(out, format="png")
@@ -118,8 +123,21 @@ def render(b: Burndown) -> bytes:
 
 
 def _panel(
-    ax: Axes, b: Burndown, title: str, left: list[float] | list[int], *, large: bool
+    ax: Axes,
+    b: Burndown,
+    title: str,
+    left: list[float] | list[int],
+    closed: float,
+    ready: float,
+    *,
+    large: bool,
 ) -> None:
+    # Headroom keeps "+N added" labels inside the panel.
+    top = max(1, *left) * (1.25 if large else 1.1)
+    ax.set(xlim=(0, len(b.days)), ylim=(0, top))
+    height = ax.get_position().height * HEIGHT * 72  # in points
+    now, today = b.xs[-1], left[-1]
+
     for i, workday in enumerate(b.workdays):
         if not workday:
             ax.axvspan(i, i + 1, color=WEEKEND, lw=0, zorder=0)
@@ -127,6 +145,8 @@ def _panel(
     ideal = [left[0] * share for share in b.ideal]
     ax.plot(boundaries, ideal, color=MUTED, lw=1.5, ls=(0, (6, 4)), zorder=2)
     ax.fill_between(b.xs, left, color=BLUE, alpha=0.1, lw=0, zorder=1)
+    if b.closed_since:
+        _closed(ax, b, left, closed, height / top, large=large)
     ax.plot(
         b.xs,
         left,
@@ -136,32 +156,42 @@ def _panel(
         solid_capstyle="round",
         zorder=3,
     )
+    if ready:
+        # Where the line lands today if all of this work passes.
+        ax.plot([now, now], [today, today - ready], color=ORANGE, lw=4, zorder=4)
+        ax.plot(
+            now,
+            today - ready,
+            "o",
+            ms=10 if large else 7,
+            mfc=SURFACE,
+            mec=ORANGE,
+            mew=2.5 if large else 2,
+            zorder=5,
+            clip_on=False,
+        )
     ax.plot(
-        b.xs[-1],
-        left[-1],
+        now,
+        today,
         "o",
         ms=11 if large else 9,
         mfc=BLUE,
         mec=SURFACE,
         mew=2,
-        zorder=5,
+        zorder=6,
         clip_on=False,
     )
-    # Near the right edge the label goes left of the dot, clear of "Ideal".
-    at_edge = b.xs[-1] > len(b.days) * 0.93
-    ax.annotate(
-        f"{left[-1]:g} left",
-        (b.xs[-1], left[-1]),
-        xytext=(-11 if at_edge else 11, 9 if at_edge else 5),
-        textcoords="offset points",
-        ha="right" if at_edge else "left",
-        color=INK,
-        family=FONT,
-        weight="bold",
-        fontsize=15 if large else 12,
-        zorder=6,
-        path_effects=HALO,
-    )
+    # Near the right edge the labels go left of the dot, clear of "Ideal".
+    at_edge = now > len(b.days) * (0.8 if ready else 0.93)
+    side = {"ha": "right" if at_edge else "left"}
+    x = -13 if at_edge else 13
+    # Two lines need room above the axis, and above the line when left of the dot.
+    y = max(24 if at_edge else 5, 22 - today * height / top if ready else 0)
+    _label(ax, f"{today:g} left", (now, today), (x, y), 15 if large else 12, **side)
+    if ready:
+        text = f"{ready:g} in {_short(b.ready_status)} → {today - ready:g} left"
+        size = 11.5 if large else 10
+        _label(ax, text, (now, today), (x, y - 16), size, weight="normal", **side)
     ax.annotate(
         "Ideal",
         (len(b.days), ideal[-1]),
@@ -175,8 +205,6 @@ def _panel(
     ax.set_title(
         title, loc="left", color=INK, family=FONT, fontsize=12, weight="bold", pad=9
     )
-    # Headroom keeps "+N points" labels inside the panel.
-    ax.set(xlim=(0, len(b.days)), ylim=(0, max(1, *left) * (1.25 if large else 1.1)))
     ax.yaxis.set_major_locator(MaxNLocator(nbins=4 if large else 3, integer=True))
     ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
@@ -191,6 +219,69 @@ def _panel(
     ax.set_xticks([i + 0.5 for i in range(len(b.days))], labels)
     ax.tick_params(
         length=0, labelcolor=MUTED, labelsize=11, labelfontfamily=FONT, pad=7
+    )
+
+
+def _closed(
+    ax: Axes,
+    b: Burndown,
+    left: list[float] | list[int],
+    closed: float,
+    scale: float,
+    *,
+    large: bool,
+) -> None:
+    """Highlights the days that "closed yesterday" covers."""
+    assert b.closed_since
+    first, last = (b.closed_since - b.days[0]).days, int(b.xs[-1])
+    span = slice(first, last + 1)
+    ax.fill_between(b.xs[span], left[span], color=BLUE, alpha=0.22, lw=0, zorder=1)
+    middle = (first + last) / 2
+    low = min(left[span])
+    text = f"{closed:g} closed\n{_closed_when(b)}" if large else f"{closed:g} closed"
+    y = 12 if large else 8
+    day_width = ax.get_position().width * WIDTH * 72 / len(b.days)
+    if low * scale < (70 if large else 30):  # Too low: above the line instead.
+        _label(ax, text, (middle, max(left[span])), (0, 14), 11, ha="center")
+    elif (last - first) * day_width > 58:
+        _label(ax, text, (middle, 0), (0, y), 11, ha="center", halo=SLICE)
+    else:  # Too narrow: beside the slice.
+        _label(ax, text, (first, 0), (-6, y), 11, ha="right", halo=WASH)
+
+
+def _closed_when(b: Burndown) -> str:
+    assert b.closed_since
+    # Monday looks back to Friday, so "yesterday" would be wrong.
+    one_day = b.closed_since == b.days[int(b.xs[-1])] - timedelta(1)
+    return "yesterday" if one_day else f"since {b.closed_since:%A}"
+
+
+def _label(
+    ax: Axes,
+    text: str,
+    at: tuple[float, float],
+    offset: tuple[float, float],
+    size: float,
+    *,
+    ha: str,
+    weight: str = "bold",
+    halo: str = SURFACE,
+) -> None:
+    ax.annotate(
+        text,
+        at,
+        xytext=offset,
+        textcoords="offset points",
+        ha=ha,
+        color=INK,
+        family=FONT,
+        weight=weight,
+        fontsize=size,
+        zorder=7,
+        # Keeps labels readable where they cross a line.
+        path_effects=[withStroke(linewidth=4, foreground=halo)],
+        parse_math=False,
+        annotation_clip=False,
     )
 
 

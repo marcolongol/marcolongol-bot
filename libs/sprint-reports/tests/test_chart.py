@@ -71,3 +71,13 @@ def test_details():
 )
 def test_renders_a_png(b):
     assert render(b).startswith(b"\x89PNG")
+
+
+@pytest.mark.parametrize("left", [1, 40])
+@pytest.mark.parametrize("now", [2.5, 11.9])
+def test_renders_ready_work_anywhere_on_the_chart(left, now):
+    ready = Issue("A", START, "2", left, status_name="Ready for QA")
+    sprint = Sprint(7, "S", START, START + timedelta(12))
+    b = burndown(sprint, [ready], {"5"}, START + timedelta(now))
+    assert b.ready_points == left
+    assert render(b).startswith(b"\x89PNG")
