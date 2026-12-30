@@ -128,6 +128,11 @@ class Jira:
             )
         except requests.RequestException as error:
             raise JiraError(f"Couldn't reach Jira ({type(error).__name__})") from error
+        if response.status_code == 401:
+            raise JiraError(
+                f"Jira answered 401 for {path}. Check the email, token and scopes."
+                " A token with scopes needs the api.atlassian.com URL (see README)."
+            )
         if not response.ok:
             raise JiraError(f"Jira answered {response.status_code} for {path}")
         return response.json()

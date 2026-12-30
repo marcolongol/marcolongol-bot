@@ -20,6 +20,13 @@ for report in jira.burndowns(board_id, datetime.now(ZoneInfo("Europe/London"))):
    JIRA_TOKEN=your-api-token
    ```
 
+   A token **with scopes** (recommended) only works with another URL:
+   `https://api.atlassian.com/ex/jira/CLOUD_ID`. Find the ID at
+   `https://example.atlassian.net/_edge/tenant_info`. It needs these read-only scopes:
+   `read:board-scope.admin:jira-software`, `read:project:jira`,
+   `read:sprint:jira-software`, `read:issue-details:jira`, `read:jql:jira` and
+   `read:jira-work`.
+
 2. Run it with your board's ID, the number after `/boards/` in its URL:
 
    ```sh
