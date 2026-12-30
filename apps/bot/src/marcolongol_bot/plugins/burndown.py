@@ -13,7 +13,7 @@ from marcolongol_bot.schedule import Schedule
 
 DEFAULT_SCHEDULE = "mon-fri 09:00"
 HELP = """\
-**Hi! I share sprint burndowns from Jira.** Ask me like this: `{p}burndown`
+**Hi! I help your team keep track of its work.** Ask me like this: `{p}burndown`
 
 - `burndown` shows how this space's sprint is going
 

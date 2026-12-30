@@ -1,6 +1,6 @@
 # apps/bot
 
-The Errbot plugin and its deployment. See the root `AGENTS.md`
+The bot: Errbot's configuration, its plugins and the deployment. See the root `AGENTS.md`
 for general rules and `PROJECT.md` for behavior.
 
 - **Owns:** commands, permission checks, board links, schedules, sending messages.

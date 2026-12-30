@@ -1,6 +1,6 @@
 # bot
 
-Errbot plugin that posts sprint burndowns. Rules for agents: [AGENTS.md](AGENTS.md).
+The bot itself: Errbot's configuration, a plugin for each feature, and the Helm chart. Rules for agents: [AGENTS.md](AGENTS.md).
 
 ## Try it in a terminal
 

@@ -2,11 +2,12 @@
 
 ## Goal
 
-A Webex bot that watches the active sprint of a Jira board and shows the team how it's
-going, both on a schedule and on request. It must be able to move to Slack or Discord
-without changes to the report logic.
+A chat bot that helps software teams keep track of their work, on request and on a schedule. It
+starts on Webex and must be able to move to Slack or Discord without changes to its features.
 
-We found no ready-made Webex bot that does this.
+Its first feature watches the active sprint of a Jira board and shows the team how it's going.
+More can follow, so describe the bot by its purpose and the burndown as one feature. We found no
+ready-made Webex bot that does this.
 
 ## Version 1
 
@@ -85,7 +86,7 @@ The darker slice is the work closed since the last workday. The orange drop from
 shows where the line lands if all "Ready for QA" work passes. Without estimates, the line shows
 issues instead.
 
-## Architecture (planned)
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -103,6 +104,9 @@ flowchart LR
 
 Errbot is the chat abstraction. Don't add another provider interface on top of it.
 
+A new feature gets its own Errbot plugin in `apps/bot`. Its logic goes in a library under `libs/`,
+which knows nothing about chat.
+
 **Useful Jira endpoints** (all `GET` unless noted):
 
 - `/rest/agile/1.0/board/{boardId}/configuration`: columns, their statuses and the
@@ -113,16 +117,15 @@ Errbot is the chat abstraction. Don't add another provider interface on top of i
   on 30 January 2027.
 - `POST /rest/api/3/changelog/bulkfetch` (a read, despite the `POST`)
 
-## Deployment (planned)
+## Deployment
 
-- This repo builds the image and the Helm chart and publishes both to GHCR.
+- The Release workflow publishes the image and the Helm chart to GHCR.
 - The separate `homelab-cluster` repo deploys them with Flux, in the bot's own namespace,
   with settings from 1Password, hourly volume backups and one replica.
 - There is no network policy, like the other apps there. The bot accepts no connections.
 - The bot stays separate from OpenClaw, n8n and other personal automation.
 
-**Blocker for going live, not for development:** the owner must confirm that the employer
-allows a Jira token and sprint data on personal infrastructure.
+Flux deploys each new chart version on its own, within minutes of a release.
 
 ## Releases
 
@@ -138,12 +141,10 @@ default. Every project is versioned independently:
 
 ## Roadmap
 
-1. **Docs** (done).
-2. **Scaffold** (done): flake, Nx workspace, both Python projects, Helm chart, all with CLIs.
-3. **Burndown library:** done, and matches Jira on a real board.
-4. **Bot:** works in Errbot's text mode; being tried in a Webex test space.
-5. **CI, image, Tilt loop and releases** (done, first release pending). The owner then announces the switch to pull requests.
-6. **Deploy** from `homelab-cluster`, once the blocker above is cleared.
+Version 1 is live: the burndown, its schedule, releases and the deployment. Still to confirm: a
+scheduled post in Webex.
+
+Nothing is planned after that yet. The owner decides what comes next.
 
 ## Risks
 
