@@ -37,6 +37,7 @@ code, Dockerfile, Tiltfile or CI yet.
 - Conventional Commits with the project as scope: `feat(bot): …`, `fix(sprint-reports): …`.
   They drive versions and changelogs.
 - Stage files by name, not with `git add -A`.
+- Run `nx release` only with `--dry-run`: a real run commits, tags and pushes to GitHub.
 
 ## Decisions
 
