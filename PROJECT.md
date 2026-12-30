@@ -26,13 +26,13 @@ server, a web interface, closed or future sprints, and any write to Jira.
 
 **Permissions**
 
-| Who | Can |
-| --- | --- |
-| Admins (emails listed in config) | Link and unlink boards, change a space's schedule, plus everything below |
-| Anyone with a company email domain | Request a burndown for a linked board |
-| Everyone else | Nothing |
+| Who                                | Can                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| Admins (emails listed in config)   | Link and unlink boards, change a space's schedule, plus everything below |
+| Anyone with a company email domain | Request a burndown for a linked board                                    |
+| Everyone else                      | Nothing                                                                  |
 
-The company check covers who *asks*. External guests in a space can still see what is
+The company check covers who _asks_. External guests in a space can still see what is
 posted there.
 
 **Linking:** one board per space. In a direct message, the user names a linked board.
@@ -76,11 +76,11 @@ flowchart LR
     bot --> store[(Errbot storage<br/>persistent volume)]
 ```
 
-| Path | Role | Knows about |
-| --- | --- | --- |
-| `apps/bot` | Commands, permissions, board links, schedule, sending | Errbot, `sprint-reports` |
-| `apps/bot/chart` | Helm chart | Kubernetes |
-| `libs/sprint-reports` | Jira client, burndown calculation, chart rendering | Jira, matplotlib |
+| Path                  | Role                                                  | Knows about              |
+| --------------------- | ----------------------------------------------------- | ------------------------ |
+| `apps/bot`            | Commands, permissions, board links, schedule, sending | Errbot, `sprint-reports` |
+| `apps/bot/chart`      | Helm chart                                            | Kubernetes               |
+| `libs/sprint-reports` | Jira client, burndown calculation, chart rendering    | Jira, matplotlib         |
 
 Errbot is the chat abstraction. Don't add another provider interface on top of it.
 
@@ -110,16 +110,16 @@ allows a Jira token and sprint data on personal infrastructure.
 tags, a changelog and GitHub release per project, and a manual workflow that dry-runs by
 default. Every project is versioned independently:
 
-| Group | Contains | Published to |
-| --- | --- | --- |
-| `libs` | `sprint-reports` | Not published; version, tag and changelog only |
-| `app` | `bot` Docker image | GHCR |
-| `charts` | Helm charts (`tag:helm-chart`) | GHCR (OCI) |
+| Group    | Contains                       | Published to                                   |
+| -------- | ------------------------------ | ---------------------------------------------- |
+| `libs`   | `sprint-reports`               | Not published; version, tag and changelog only |
+| `app`    | `bot` Docker image             | GHCR                                           |
+| `charts` | Helm charts (`tag:helm-chart`) | GHCR (OCI)                                     |
 
 ## Roadmap
 
-1. **Docs** (this step).
-2. **Scaffold:** flake, Nx workspace, both Python projects, Helm chart, all with CLIs.
+1. **Docs** (done).
+2. **Scaffold** (done): flake, Nx workspace, both Python projects, Helm chart, all with CLIs.
 3. **Burndown library:** calculation tested on made-up changelogs, then the chart.
 4. **Bot:** commands in Errbot's text mode (`errbot --text`), then in a Webex test space.
 5. **CI, image, Tilt loop and releases.** The owner then announces the switch to pull requests.

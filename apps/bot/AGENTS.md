@@ -1,6 +1,6 @@
 # apps/bot
 
-**Planned, not built.** The Errbot plugin and its deployment. See the root `AGENTS.md`
+**Scaffold only, no code yet.** The Errbot plugin and its deployment. See the root `AGENTS.md`
 for general rules and `PROJECT.md` for behavior.
 
 - **Owns:** commands, permission checks, board links, schedules, sending messages.

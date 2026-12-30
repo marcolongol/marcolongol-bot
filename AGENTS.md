@@ -7,8 +7,9 @@ and [docs/decisions](docs/decisions/README.md) for the reasons.
 
 Don't add a `CLAUDE.md`: Claude Code reads `AGENTS.md` only when there is none.
 
-**Current state: docs only.** No workspace, flake or code exists yet. Anything described
-as "planned" isn't there. Remove this paragraph when the scaffold lands.
+**Current state: scaffold only.** The flake, Nx workspace, two Python projects (with the
+generator's sample `hello` module) and the Helm chart exist. There is no bot or report
+code, Dockerfile, Tiltfile or CI yet.
 
 ## Hard rules
 
@@ -49,22 +50,22 @@ as "planned" isn't there. Remove this paragraph when the scaffold lands.
 
 Check flags with `--help` and preview Nx generators with `--dry-run`; don't guess.
 
-| To create | Use |
-| --- | --- |
-| Nx workspace | `nx init` in this repo, or `create-nx-workspace` elsewhere and move it in |
-| Python project | `nx g @nxlv/python:uv-project` (with `ruff`, `pytest`, `--srcDir`, `--buildSystem=uv`) |
-| Python dependency | `nx run <project>:add --name <package>`; add `--local` for a workspace library |
-| Python release setup | `nx g @nxlv/python:enable-releases` |
-| Helm setup | `nx g @nx-extensions/helm:init --appVersion=project --release` |
-| Helm chart | `nx g @nx-extensions/helm:chart --project=bot` |
-| Errbot config and plugin | `errbot --init`, `errbot --new-plugin` |
-| Node dependency | `pnpm add` |
-| Flake inputs | `nix flake lock`, `nix flake update <input>` |
+| To create                | Use                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| Nx workspace             | `nx init` in this repo, or `create-nx-workspace` elsewhere and move it in              |
+| Python project           | `nx g @nxlv/python:uv-project` (with `ruff`, `pytest`, `--srcDir`, `--buildSystem=uv`) |
+| Python dependency        | `nx run <project>:add --name <package>`; add `--local` for a workspace library         |
+| Python release setup     | `nx g @nxlv/python:enable-releases`                                                    |
+| Helm setup               | `nx g @nx-extensions/helm:init --appVersion=project --release`                         |
+| Helm chart               | `nx g @nx-extensions/helm:chart --project=bot`                                         |
+| Errbot config and plugin | `errbot --init`, `errbot --new-plugin`                                                 |
+| Node dependency          | `pnpm add`                                                                             |
+| Flake inputs             | `nix flake lock`, `nix flake update <input>`                                           |
 
 `apps/bot` and `libs/sprint-reports` already contain an `AGENTS.md`. Keep it when
 generators run there.
 
-## Conventions (planned)
+## Conventions
 
 - Follow the sibling repo `marcolongo.dev` for the flake, Nx, CI, Helm, Tilt and release
   setup unless a decision record says otherwise.
@@ -80,6 +81,7 @@ generators run there.
 
 ## Before handing back
 
-Until the scaffold exists: check that links resolve, the docs agree with each other, and
-nothing private slipped in. Afterwards, also run the same lint, test and build targets as
-CI, and look at the rendered PNG after any chart change.
+- `pnpm nx run-many -t lint test build helm-lint helm-template`
+- `pnpm nx format:check` and `nix fmt -- --check .`
+- Look at the rendered PNG after any chart change.
+- Check that links resolve, the docs agree with each other and nothing private slipped in.

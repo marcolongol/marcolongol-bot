@@ -1,0 +1,49 @@
+image:
+  repository: ghcr.io/marcolongol/marcolongol-bot
+  pullPolicy: IfNotPresent
+  # Defaults to the chart's appVersion.
+  tag: ''
+
+imagePullSecrets: []
+nameOverride: ''
+fullnameOverride: ''
+
+# Secret whose keys become the bot's environment variables. The chart doesn't create
+# it; the name defaults to the release's full name.
+existingSecret: ''
+
+# Board links and schedules, mounted at /data.
+persistence:
+  # Use this claim instead of creating one.
+  existingClaim: ''
+  storageClassName: ''
+  size: 1Gi
+
+serviceAccount:
+  create: true
+  # The bot never talks to the Kubernetes API.
+  automount: false
+  annotations: {}
+  name: ''
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ['ALL']
+
+resources: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

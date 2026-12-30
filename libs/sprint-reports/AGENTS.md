@@ -1,6 +1,6 @@
 # libs/sprint-reports
 
-**Planned, not built.** Turns a Jira board's active sprints into burndown data and a PNG.
+**Scaffold only, no code yet.** Turns a Jira board's active sprints into burndown data and a PNG.
 See the root `AGENTS.md` for general rules and `PROJECT.md` for the burndown rules.
 
 - **Never import Errbot or a chat SDK.** The caller gets data and PNG bytes and decides

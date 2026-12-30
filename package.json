@@ -1,0 +1,14 @@
+{
+  "name": "@marcolongol-bot/source",
+  "version": "0.0.0",
+  "license": "GPL-3.0-only",
+  "scripts": {},
+  "private": true,
+  "devDependencies": {
+    "@nx-extensions/helm": "^2.0.1",
+    "@nxlv/python": "23.6.0",
+    "nx": "24.2.1",
+    "prettier": "~3.6.2"
+  },
+  "packageManager": "pnpm@12.9.0"
+}

@@ -1,0 +1,39 @@
+[tool.coverage.run]
+branch = true
+source = [ "src" ]
+
+[tool.coverage.report]
+exclude_lines = [ "if TYPE_CHECKING:" ]
+show_missing = true
+
+[tool.pytest.ini_options]
+# A bare --cov would take the next argument (tests/) as its source.
+addopts = "--cov=src"
+
+[tool.ruff]
+exclude = [ ".ruff_cache", ".svn", ".tox", ".venv", "dist" ]
+line-length = 88
+indent-width = 4
+
+  [tool.ruff.lint]
+  select = [ "E", "F", "UP", "B", "SIM", "I" ]
+  ignore = [ ]
+  fixable = [ "ALL" ]
+  unfixable = [ ]
+
+[tool.uv.sources]
+sprint-reports = { workspace = true }
+
+[project]
+name = "marcolongol-bot"
+version = "0.0.0"
+description = "Errbot plugin that posts sprint burndowns"
+requires-python = ">=3.13,<3.14"
+readme = "README.md"
+dependencies = [
+ "sprint-reports",
+]
+
+[build-system]
+requires = [ "uv_build>=0.8.9,<0.9.0" ]
+build-backend = "uv_build"

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: marcolongol-bot
+description: Chat bot that posts sprint burndown charts from Jira
+type: application
+version: 0.0.0
+appVersion: '0.0.0'

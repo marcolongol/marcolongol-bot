@@ -1,0 +1,23 @@
+[project]
+name = "nx-workspace"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [ "marcolongol-bot", "sprint-reports" ]
+
+[tool.uv.workspace]
+members = [ "apps/bot", "libs/sprint-reports" ]
+
+[tool.uv.sources.marcolongol-bot]
+workspace = true
+
+[tool.uv.sources.sprint-reports]
+workspace = true
+
+[dependency-groups]
+dev = [
+  "autopep8>=2.3.1",
+  "ruff>=0.8.2",
+  "pytest>=8.3.4",
+  "pytest-sugar>=1.0.0",
+  "pytest-cov>=6.0.0"
+]

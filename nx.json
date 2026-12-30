@@ -1,0 +1,73 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "analytics": false,
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "production": ["default"],
+    "sharedGlobals": []
+  },
+  "plugins": [
+    {
+      "plugin": "@nxlv/python",
+      "options": {
+        "packageManager": "uv"
+      }
+    },
+    {
+      "plugin": "@nx-extensions/helm",
+      "options": {
+        "projectName": "{chartName}-chart",
+        "packageTargetName": "helm-package",
+        "pushTargetName": "helm-push",
+        "lintTargetName": "helm-lint",
+        "templateTargetName": "helm-template",
+        "outputFolder": "{workspaceRoot}/dist/charts/{projectRoot}",
+        "appVersion": "project",
+        "remote": "oci://ghcr.io/marcolongol/charts"
+      }
+    }
+  ],
+  "release": {
+    "groups": {
+      "libs": {
+        "projects": ["tag:type:lib"],
+        "projectsRelationship": "independent"
+      },
+      "app": {
+        "projects": ["bot"],
+        "projectsRelationship": "independent"
+      },
+      "charts": {
+        "projects": ["tag:helm-chart"],
+        "projectsRelationship": "independent",
+        "version": {
+          "versionActions": "@nx-extensions/helm/src/release/version-actions"
+        }
+      }
+    },
+    "releaseTag": {
+      "pattern": "{projectName}@{version}"
+    },
+    "version": {
+      "conventionalCommits": true,
+      "fallbackCurrentVersionResolver": "disk"
+    },
+    "changelog": {
+      "automaticFromRef": true,
+      "workspaceChangelog": false,
+      "projectChangelogs": {
+        "file": "{projectRoot}/CHANGELOG.md",
+        "createRelease": "github",
+        "renderOptions": {
+          "authors": true,
+          "mapAuthorsToGitHubUserNames": true,
+          "commitReferences": true,
+          "versionTitleDate": true
+        }
+      }
+    },
+    "git": {
+      "commitMessage": "chore(release): publish"
+    }
+  }
+}
