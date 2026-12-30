@@ -11,5 +11,5 @@
     "nx": "24.2.1",
     "prettier": "~3.6.2"
   },
-  "packageManager": "pnpm@12.9.0"
+  "packageManager": "pnpm@12.31.0"
 }
