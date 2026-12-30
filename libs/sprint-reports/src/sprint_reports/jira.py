@@ -50,7 +50,12 @@ class Jira:
         if points_field and not points_field.startswith("customfield_"):
             points_field = None
         return [
-            burndown(s, self._issues(board_id, s.id, points_field), done, now)
+            burndown(
+                s,
+                self._issues(config["filter"]["id"], s.id, points_field),
+                done,
+                now,
+            )
             for s in sprints
         ]
 
@@ -65,15 +70,20 @@ class Jira:
         ]
 
     def _issues(
-        self, board_id: int, sprint_id: int, points_field: str | None
+        self, filter_id: str, sprint_id: int, points_field: str | None
     ) -> list[Issue]:
         fields = ["status", "created", "issuetype", *filter(None, [points_field])]
         found = [
             issue
             for page in self._pages(
                 "GET",
-                f"/rest/software/1.0/board/{board_id}/sprint/{sprint_id}/issue",
-                {"fields": ",".join(fields), "maxResults": 100},
+                "/rest/api/3/search/jql",
+                {
+                    # The board's filter leaves out what the board doesn't show.
+                    "jql": f"filter = {filter_id} AND sprint = {sprint_id}",
+                    "fields": ",".join(fields),
+                    "maxResults": 100,
+                },
             )
             for issue in page["issues"]
             if not issue["fields"]["issuetype"]["subtask"]

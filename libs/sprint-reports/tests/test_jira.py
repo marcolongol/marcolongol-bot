@@ -45,6 +45,7 @@ def answers(**override):
         ],
         "configuration": [
             {
+                "filter": {"id": "1001"},
                 "columnConfig": {
                     "columns": [
                         {"name": "To do", "statuses": [{"id": "1"}]},
@@ -55,7 +56,7 @@ def answers(**override):
                 "estimation": {"type": "field", "field": {"fieldId": "customfield_1"}},
             }
         ],
-        "issue": [
+        "jql": [
             {"issues": [issue("1", "6", 3.0)], "nextPageToken": "next"},
             {"issues": [issue("2", "1", 5.0), issue("3", "1", 9.0, subtask=True)]},
         ],
@@ -123,6 +124,7 @@ def test_reads_a_board(jira):
         for _, _, kw in jira.sent
     ]
     assert tokens == [None, None, None, "next", None, "more"]
+    assert jira.sent[2][2]["params"]["jql"] == "filter = 1001 AND sprint = 7"
 
 
 def test_no_active_sprint(jira):

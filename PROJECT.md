@@ -93,8 +93,9 @@ Errbot is the chat abstraction. Don't add another provider interface on top of i
 - `/rest/agile/1.0/board/{boardId}/configuration`: columns, their statuses and the
   estimation field, so nothing is hardcoded
 - `/rest/agile/1.0/board/{boardId}/sprint?state=active`
-- `/rest/software/1.0/board/{boardId}/sprint/{sprintId}/issue`. The older `/rest/agile/1.0`
-  version stops working on 30 January 2027.
+- `/rest/api/3/search/jql` with the board's filter and the sprint. It needs fewer token
+  scopes than the board's own issue endpoints, whose `/rest/agile/1.0` versions stop working
+  on 30 January 2027.
 - `POST /rest/api/3/changelog/bulkfetch` (a read, despite the `POST`)
 
 ## Deployment (planned)
