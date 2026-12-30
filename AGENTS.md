@@ -3,6 +3,10 @@
 Rules for coding agents. Read [PROJECT.md](PROJECT.md) for goals, scope and architecture,
 and [docs/decisions](docs/decisions/README.md) for the reasons.
 
+@PROJECT.md
+
+Don't add a `CLAUDE.md`: Claude Code reads `AGENTS.md` only when there is none.
+
 **Current state: docs only.** No workspace, flake or code exists yet. Anything described
 as "planned" isn't there. Remove this paragraph when the scaffold lands.
 
@@ -57,8 +61,8 @@ Check flags with `--help` and preview Nx generators with `--dry-run`; don't gues
 | Node dependency | `pnpm add` |
 | Flake inputs | `nix flake lock`, `nix flake update <input>` |
 
-`apps/bot` and `libs/sprint-reports` already contain `AGENTS.md` and `CLAUDE.md`. Keep
-both files when generators run there.
+`apps/bot` and `libs/sprint-reports` already contain an `AGENTS.md`. Keep it when
+generators run there.
 
 ## Conventions (planned)
 
