@@ -108,13 +108,14 @@ def test_link_then_ask_in_the_space(chat):
     assert chat.plugin._jira.asked == [12, 12]
 
 
-def test_ask_by_name_in_a_direct_message(chat):
-    chat("!link 12 Payments Team")
-    assert "ideal line" in chat("!burndown payments team", COLLEAGUE, room=None)
-    assert chat.next().startswith(b"\x89PNG")
-    assert "Payments Team" in chat("!burndown", COLLEAGUE, room=None)
-    assert "Payments Team" in chat("!burndown other", COLLEAGUE)
-    assert "Payments Team" in chat("!boards", COLLEAGUE, room="elsewhere")
+@pytest.mark.parametrize("who", [ADMIN, COLLEAGUE])
+@pytest.mark.parametrize("command", ["burndown", "burndown payments"])
+def test_a_board_stays_in_its_space(chat, who, command):
+    chat("!link 12 payments")
+    for room, answer in ((None, "in its own space"), ("elsewhere", "no board yet")):
+        reply = chat(f"!{command}", who, room)
+        assert answer in reply and "payments" not in reply
+    assert silent(chat)
 
 
 @pytest.mark.parametrize("command", ["link 12 x", "unlink", "schedule off"])
@@ -129,7 +130,7 @@ def test_only_admins_change_things(chat, command):
 
 
 @pytest.mark.parametrize("who", [OUTSIDER, "@ana@example.com.evil.test", "None"])
-@pytest.mark.parametrize("command", ["burndown payments", "boards", "help"])
+@pytest.mark.parametrize("command", ["burndown", "help"])
 def test_outsiders_get_nothing(chat, who, command):
     chat("!link 12 payments")
     assert "not allowed" in chat(f"!{command}", who, room=None)
@@ -143,7 +144,8 @@ def test_link_checks_its_input_and_the_board(chat):
     assert "didn't link" in reply and "private" not in reply
     assert not list(chat.plugin.keys())
     chat("!link 12 payments")
-    assert "already called" in chat("!link 13 PAYMENTS", room="other")
+    # Refusing a taken name would reveal another space's board.
+    assert "now follows payments" in chat("!link 13 payments", room="other")
 
 
 def test_relinking_keeps_the_schedule(chat):
@@ -159,7 +161,7 @@ def test_unlink(chat):
     assert "no board" in chat("!unlink")
     chat("!link 12 payments")
     assert "no longer follows payments" in chat("!unlink")
-    assert "any boards" in chat("!burndown")
+    assert "no board yet" in chat("!burndown")
 
 
 def test_jira_trouble_stays_out_of_the_chat(chat):
@@ -280,9 +282,9 @@ def test_sending_trouble_stays_out_of_the_chat(chat, monkeypatch):
 
 def test_help_shows_only_our_commands(chat):
     text = chat("!help", COLLEAGUE)
-    for command in ("burndown", "boards", "link", "unlink", "schedule"):
+    for command in ("burndown", "link", "unlink", "schedule"):
         assert f"{command} " in text
-    assert "rrbot" not in text and "about" not in text.replace("ask about", "")
+    assert "rrbot" not in text and "about" not in text
 
 
 def test_commands_read_as_mentions(chat):

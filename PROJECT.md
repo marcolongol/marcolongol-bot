@@ -18,7 +18,7 @@ We found no ready-made Webex bot that does this.
   and what would be left if that work passes.
 - Scheduled posts, with days and time set per space, and on-demand requests.
 - Admins link a Jira board to a Webex space through chat.
-- Anyone in the company can request reports for linked boards.
+- Anyone in the company can request a report in a space that has a linked board.
 
 **Out of scope:** burnup, pace summary, risk list, Slack and Discord, AI features, an MCP
 server, a web interface, closed or future sprints, and any write to Jira.
@@ -30,15 +30,16 @@ server, a web interface, closed or future sprints, and any write to Jira.
 | Who                                | Can                                                                      |
 | ---------------------------------- | ------------------------------------------------------------------------ |
 | Admins (emails listed in config)   | Link and unlink boards, change a space's schedule, plus everything below |
-| Anyone with a company email domain | Request a burndown for a linked board                                    |
+| Anyone with a company email domain | Request the burndown of a space's board, in that space                   |
 | Everyone else                      | Nothing                                                                  |
 
 The company check covers who _asks_. External guests in a space can still see what is
 posted there.
 
-**Linking:** one board per space. In a direct message, the user names a linked board.
+**Linking:** one board per space. A board's name and reports appear only in the space it's linked
+in, never in a direct message or another space.
 
-**Commands:** `!burndown [name]` and `!boards` for everyone in the company; `!link NUMBER NAME`,
+**Commands:** `!burndown` for everyone in the company; `!link NUMBER NAME`,
 `!unlink` and `!schedule [mon-fri 09:00 | off]` for admins, in the space they apply to. Linking
 reads the board from Jira first, so a wrong number is caught.
 
@@ -151,5 +152,5 @@ default. Every project is versioned independently:
   public URL.
 - **The Webex backend is a small project** (24 GitHub stars in December 2026). It's pinned
   to a commit, and we fork it if it stalls.
-- **The bot can show any linked board to anyone in the company.** Use a dedicated Jira
+- **Admins can link any board the bot's Jira account can see, in any space.** Use a dedicated Jira
   account that sees only the boards it needs.
