@@ -18,7 +18,7 @@ CI and the Release workflow run on GitHub.
 - **This repo is public.** Never write the employer's name, Jira site, project or board
   names, Webex spaces, people, email addresses or real sprint data anywhere: code, docs,
   tests, fixtures, screenshots or commit messages. Use made-up data.
-- **Secrets** come from environment variables locally and SOPS in the cluster. Never
+- **Secrets** come from environment variables locally and 1Password in the cluster. Never
   commit, print or log them.
 - **`libs/sprint-reports` never imports Errbot** or any chat SDK. `apps/bot` holds no
   Jira or burndown logic.
