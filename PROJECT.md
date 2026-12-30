@@ -72,12 +72,13 @@ the first real chart with Jira's before trusting it.
 ![Reference burndown chart with made-up data](libs/sprint-reports/burndown-reference.png)
 
 This image is the visual reference (made-up data). Keep: a headline that states the
-result, the key numbers below it, points above a smaller issue panel, a blue line over a
+result, the key numbers below it, one points line with issue counts in the labels, a blue line over a
 light fill, a dashed gray ideal line, shaded weekends, and the Inter font bundled in the
-image. Never use two y-axes in one panel. Don't ship matplotlib's default look.
+image. Never use two y-axes. Don't ship matplotlib's default look.
 
 The darker slice is the work closed since the last workday. The orange drop from today's dot
-shows where the line lands if all "Ready for QA" work passes.
+shows where the line lands if all "Ready for QA" work passes. Without estimates, the line shows
+issues instead.
 
 ## Architecture (planned)
 
