@@ -1,4 +1,4 @@
-{
+{inputs, ...}: {
   perSystem = {
     pkgs,
     lib,
@@ -26,6 +26,9 @@
       # uv's downloaded Pythons don't run on NixOS; use the flake's.
       UV_PYTHON = "${pkgs.python313}/bin/python3.13";
       UV_PYTHON_DOWNLOADS = "never";
+
+      # Errbot loads the Webex backend from this folder.
+      WEBEX_BACKEND_DIR = "${inputs.errbot-webex}";
 
       # NumPy's wheel expects the system's C++ library, which NixOS doesn't have.
       LD_LIBRARY_PATH = lib.optionalString pkgs.stdenv.hostPlatform.isLinux (lib.makeLibraryPath [pkgs.stdenv.cc.cc.lib]);

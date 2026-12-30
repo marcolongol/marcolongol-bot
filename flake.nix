@@ -18,6 +18,12 @@
       };
     };
 
+    # Not on PyPI. Pinned to a commit because it's a small project.
+    errbot-webex = {
+      url = "github:marksull/err-backend-cisco-webex-teams/675c480dae283473dc795a85db1522174bfe0c66";
+      flake = false;
+    };
+
     systems.url = "github:nix-systems/default/future-26.11";
   };
 

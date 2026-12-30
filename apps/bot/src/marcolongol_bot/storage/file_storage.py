@@ -1,6 +1,7 @@
 """Replaces Errbot's Shelf storage, which fails across threads on Python 3.13.
 
-Drop this once https://github.com/errbotio/errbot/pull/1790 is released.
+TODO: delete this folder once https://github.com/errbotio/errbot/pull/1790 is
+released (not in 6.2.1), together with the STORAGE settings in config.py.
 """
 
 import os

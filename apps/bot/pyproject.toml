@@ -42,7 +42,10 @@ requires-python = ">=3.13,<3.14"
 readme = "README.md"
 dependencies = [
  "errbot==6.2.1",
+ "markdown>=3.10.2",
  "sprint-reports",
+ "webexpythonsdk>=2.0.6",
+ "websockets>=15",
 ]
 
 [build-system]

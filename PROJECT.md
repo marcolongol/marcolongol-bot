@@ -42,7 +42,7 @@ posted there.
 `!unlink` and `!schedule [mon-fri 09:00 | off]` for admins, in the space they apply to. Linking
 reads the board from Jira first, so a wrong number is caught.
 
-**Schedule:** Monday to Friday at 09:00 by default, in one configured time zone. Posts
+**Schedule:** Monday to Friday at 09:00 by default, in the container's time zone. Posts
 missed while the bot is down are not sent late. If Jira fails at that time, the bot says so.
 
 **Active sprints:** one chart for each active sprint. With none active, a request gets a
@@ -140,7 +140,7 @@ default. Every project is versioned independently:
 1. **Docs** (done).
 2. **Scaffold** (done): flake, Nx workspace, both Python projects, Helm chart, all with CLIs.
 3. **Burndown library:** done, and matches Jira on a real board.
-4. **Bot:** commands work in Errbot's text mode; next, a Webex test space.
+4. **Bot:** works in Errbot's text mode; being tried in a Webex test space.
 5. **CI, image, Tilt loop and releases.** The owner then announces the switch to pull requests.
 6. **Deploy** from `homelab-cluster`, once the blocker above is cleared.
 

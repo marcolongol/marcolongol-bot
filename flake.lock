@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "errbot-webex": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787746659,
+        "narHash": "sha256-QG/iVXDUYR9lYGtEjvUzKtHy2I8wU38o8CcTXLQeTIY=",
+        "owner": "marksull",
+        "repo": "err-backend-cisco-webex-teams",
+        "rev": "675c480dae283473dc795a85db1522174bfe0c66",
+        "type": "github"
+      },
+      "original": {
+        "owner": "marksull",
+        "repo": "err-backend-cisco-webex-teams",
+        "rev": "675c480dae283473dc795a85db1522174bfe0c66",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -65,6 +82,7 @@
     },
     "root": {
       "inputs": {
+        "errbot-webex": "errbot-webex",
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "omninix": "omninix",

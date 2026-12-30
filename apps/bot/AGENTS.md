@@ -13,10 +13,11 @@ for general rules and `PROJECT.md` for behavior.
 - Catch errors around every Jira call: Errbot shows the text of an uncaught one in chat.
 - Keep `CORE_PLUGINS` short. The others include a web server and installing plugins from chat.
 - `storage/` replaces Errbot's file storage, which fails across threads on Python 3.13. Tests
-  use it too; Errbot's in-memory default hides such bugs.
+  use it too; Errbot's in-memory default hides such bugs. Remove it when
+  [errbot#1790](https://github.com/errbotio/errbot/pull/1790) is released.
 - Never pass Jira error bodies or stack traces to chat; log them without tokens.
 - Webex backend: `marksull/err-backend-cisco-webex-teams`, pinned to commit
-  `675c480dae283473dc795a85db1522174bfe0c66`. It isn't on PyPI.
+  `675c480dae283473dc795a85db1522174bfe0c66` in `flake.nix`. It isn't on PyPI.
 - Storage is a file on a persistent volume, so run one replica with the `Recreate` strategy.
 - The Helm chart (`chart/`) has no Service, Ingress, HTTPRoute or autoscaler.
 - Develop in text mode (see `README.md`) before using a real Webex space.

@@ -9,6 +9,11 @@
       "options": {
         "command": "uv run --env-file ../../.env errbot",
         "cwd": "{projectRoot}"
+      },
+      "configurations": {
+        "webex": {
+          "command": "env BOT_BACKEND=CiscoWebexTeams uv run --env-file ../../.env errbot"
+        }
       }
     },
     "lock": {

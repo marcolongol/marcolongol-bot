@@ -1,13 +1,22 @@
 """Runs the plugin in a real Errbot with a fake Jira. All data is made up."""
 
+import os
 import runpy
 from datetime import datetime, timedelta
 from pathlib import Path
 from queue import Empty
+from unittest.mock import patch
 
 import pytest
 from errbot.backends.base import Message, Stream
-from errbot.backends.test import TestOccupant, TestPerson, TestRoom
+from errbot.backends.test import (
+    TestBackend,
+    TestBot,
+    TestOccupant,
+    TestPerson,
+    TestRoom,
+)
+from errbot.bootstrap import bot_config_defaults
 from sprint_reports import JiraError
 from sprint_reports.sprint import Issue, Sprint
 
@@ -15,7 +24,15 @@ from marcolongol_bot.storage.file_storage import FileStorage
 
 pytest_plugins = ["errbot.backends.test"]
 
-CONFIG = runpy.run_path(str(Path(__file__).parents[1] / "config.py"))
+CONFIG_FILE = str(Path(__file__).parents[1] / "config.py")
+# Nx passes on the developer's .env, which the tests mustn't depend on.
+SETTINGS = {
+    "BOT_ADMINS": "you@example.com",
+    "BOT_COMPANY_DOMAINS": "example.com",
+    "BOT_BACKEND": "Text",
+}
+with patch.dict(os.environ, SETTINGS):
+    CONFIG = runpy.run_path(CONFIG_FILE)
 TZ = CONFIG["BOT_TIME_ZONE"]
 extra_plugin_dir = CONFIG["BOT_EXTRA_PLUGIN_DIR"]
 # The real access rules and storage, so the tests cover them.
@@ -185,6 +202,43 @@ def test_a_late_check_does_not_post(chat):
     chat.plugin._now = lambda: now
     chat.plugin._post_due()
     assert silent(chat)
+
+
+def test_time_zone_is_the_containers(monkeypatch, tmp_path):
+    monkeypatch.setenv("BOT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
+    assert runpy.run_path(CONFIG_FILE)["BOT_TIME_ZONE"].key == "Asia/Tokyo"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Sprint Bot burndown",
+        "sprint bot !burndown",
+        "Sprint burndown",
+        "Sprint Bot, burndown",
+        "!burndown",
+    ],
+)
+def test_webex_mentions(monkeypatch, tmp_path, text):
+    for name, value in {
+        "BOT_BACKEND": "CiscoWebexTeams",
+        "WEBEX_TOKEN": "fake",
+        "BOT_DATA_DIR": str(tmp_path),
+    }.items():
+        monkeypatch.setenv(name, value)
+    with patch("webexpythonsdk.WebexAPI") as api:
+        api.return_value.people.me.return_value.displayName = "Sprint Bot"
+        config = runpy.run_path(CONFIG_FILE)
+    names = [n for n in config if n.startswith("BOT_") and "PREFIX" in n]
+    bot = TestBot(extra_config={"BOT_ASYNC": False} | {n: config[n] for n in names})
+    bot_config_defaults(bot.bot_config)
+    errbot = TestBackend(bot.bot_config)
+    errbot.commands = {"burndown": None}
+    msg = Message(text, frm=TestPerson("a"), to=TestPerson("b"))
+    with patch.object(errbot, "_process_command") as run:
+        errbot.process_message(msg)
+    assert run.call_args.args[1] == "burndown"
 
 
 def test_links_survive_a_restart(chat):
