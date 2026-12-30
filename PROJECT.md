@@ -14,6 +14,8 @@ We found no ready-made Webex bot that does this.
 
 - One report: the **burndown** of each active sprint, as a PNG with a short text line.
 - Story points as the main figure, with issue count alongside.
+- Standup figures above the chart: work closed since the last workday, work ready for QA, and
+  what would be left if that work passes.
 - Scheduled posts, with days and time set per space, and on-demand requests.
 - Admins link a Jira board to a Webex space through chat.
 - Anyone in the company can request reports for linked boards.
@@ -54,6 +56,10 @@ plain answer and a scheduled post is skipped.
 - "Ahead" or "behind" compares the work left with the ideal line at that moment, which
   falls evenly through each workday.
 - If nothing is estimated, the report shows issues only.
+- **Closed yesterday** covers midnight to midnight. After a weekend it starts on Friday. It's
+  left out on the sprint's first day.
+- **Ready for QA** counts open work in the status with that name right now. The name is a
+  parameter, `ready_status`.
 - The ideal line runs from the points committed at sprint start to 0 at sprint end, and
   stays flat on weekends. There is no holiday calendar.
 
@@ -66,7 +72,7 @@ the first real chart with Jira's before trusting it.
 ![Reference burndown chart with made-up data](libs/sprint-reports/burndown-reference.png)
 
 This image is the visual reference (made-up data). Keep: a headline that states the
-result, the key numbers below it, points above a smaller issue panel, a blue line over a
+result, the key numbers below it, the standup figures, points above a smaller issue panel, a blue line over a
 light fill, a dashed gray ideal line, shaded weekends, and the Inter font bundled in the
 image. Never use two y-axes in one panel. Don't ship matplotlib's default look.
 

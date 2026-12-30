@@ -17,7 +17,7 @@ def issue(id_, status, points, subtask=False):
         "id": id_,
         "key": f"DEMO-{id_}",
         "fields": {
-            "status": {"id": status},
+            "status": {"id": status, "name": "Ready for QA"},
             "created": "2026-01-01T10:00:00.000+0000",
             "issuetype": {"subtask": subtask},
             "customfield_1": points,
@@ -119,6 +119,8 @@ def test_reads_a_board(jira):
     assert b.points == [3, 3, 2, 5]
     assert b.added == {2: 2, 3: 3}
     assert b.total_issues == 2  # the subtask is left out
+    # Issue 1 is done, so its status name doesn't count.
+    assert (b.ready_points, b.ready_issues) == (5, 1)
     tokens = [
         (kw.get("params") or kw.get("json") or {}).get("nextPageToken")
         for _, _, kw in jira.sent

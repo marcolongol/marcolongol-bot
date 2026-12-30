@@ -23,6 +23,7 @@ class Issue:
     points: float | None
     in_sprint: bool = True
     changes: tuple[Change, ...] = ()
+    status_name: str = ""
 
     def at(self, field: str, when: datetime) -> Any:
         """The field's value back then: what the next change replaced."""
@@ -57,6 +58,14 @@ class Burndown:
     total_issues: int
     unestimated: int
     workdays_left: int
+    # Work closed from this day until last midnight. None on the sprint's first day.
+    closed_since: date | None
+    closed_points: float
+    closed_issues: int
+    # Open work now in the status that comes right before done.
+    ready_status: str
+    ready_points: float
+    ready_issues: int
 
     @property
     def ideal_now(self) -> float:
@@ -66,7 +75,11 @@ class Burndown:
 
 
 def burndown(
-    sprint: Sprint, issues: Iterable[Issue], done: Collection[str], now: datetime
+    sprint: Sprint,
+    issues: Iterable[Issue],
+    done: Collection[str],
+    now: datetime,
+    ready_status: str = "Ready for QA",
 ) -> Burndown:
     """Rebuild the sprint's history up to now. Days are cut in now's time zone."""
     if now.tzinfo is None:
@@ -113,7 +126,28 @@ def burndown(
         if growth:
             added[n] = growth
 
+    # From the last workday, so Monday's report covers Friday and the weekend.
+    since = today - timedelta(1)
+    while since.weekday() >= 5:
+        since -= timedelta(1)
+    since = max(since, start.date())
+    since_time = max(start, datetime.combine(since, time.min, now.tzinfo))
+    midnight = datetime.combine(today, time.min, now.tzinfo)
+    closed = [
+        i
+        for i in scope
+        if past
+        and in_scope(i, midnight)
+        and i.at("status", midnight) in done
+        and (i.created > since_time or i.at("status", since_time) not in done)
+    ]
+
     current = [i for i in scope if in_scope(i, now)]
+    ready = [
+        i
+        for i in current
+        if is_open(i, now) and i.status_name.casefold() == ready_status.casefold()
+    ]
     return Burndown(
         sprint=sprint.name,
         days=days,
@@ -125,6 +159,12 @@ def burndown(
         added=added,
         total_points=sum(points(i, now) for i in current),
         total_issues=len(current),
+        closed_since=since if past else None,
+        closed_points=sum(points(i, midnight) for i in closed),
+        closed_issues=len(closed),
+        ready_status=ready_status,
+        ready_points=sum(points(i, now) for i in ready),
+        ready_issues=len(ready),
         unestimated=sum(i.points is None for i in current),
         workdays_left=sum(p and d >= today for d, p in zip(days, planned, strict=True)),
     )

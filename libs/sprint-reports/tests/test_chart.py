@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from sprint_reports import details, headline, render
+from sprint_reports import details, headline, render, standup
 from sprint_reports.burndown import Issue, Sprint, burndown
 
 TZ = ZoneInfo("UTC")
@@ -29,6 +29,16 @@ def test_board_without_estimates_shows_issues_only():
     assert details(b) == (
         "4 of 4 issues left · 8 workdays to go · 4 issues have no estimate"
     )
+
+
+def test_standup():
+    assert standup(make([5, 3])) == [
+        ("Closed yesterday", "0 points · 0 issues"),
+        ("Ready for QA", "0 points · 0 issues"),
+        ("Left once those are done", "8 points · 2 issues"),
+    ]
+    assert standup(make(now=7.4))[0][0] == "Closed since Friday"
+    assert len(standup(make(now=0))) == 2
 
 
 def test_details():

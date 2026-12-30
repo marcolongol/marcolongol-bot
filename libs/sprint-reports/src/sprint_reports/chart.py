@@ -1,5 +1,6 @@
 """Draws a burndown as a PNG. The look follows burndown-reference.png."""
 
+from datetime import timedelta
 from io import BytesIO
 from math import ceil
 from pathlib import Path
@@ -24,7 +25,7 @@ for _file in (Path(__file__).parent / "fonts").glob("*.ttf"):
 
 
 def headline(b: Burndown) -> str:
-    name = b.sprint if len(b.sprint) <= 32 else b.sprint[:31] + "…"
+    name = _short(b.sprint)
     if not b.issues[-1]:
         return f"{name} has no open issues"
     left, unit = (b.points, "point") if any(b.points) else (b.issues, "issue")
@@ -51,16 +52,34 @@ def details(b: Burndown) -> str:
     return " · ".join(parts)
 
 
+def standup(b: Burndown) -> list[tuple[str, str]]:
+    """Labels and figures for the daily check, such as ("Ready for QA", "8 points")."""
+    figures = [
+        (_short(b.ready_status), _work(b, b.ready_points, b.ready_issues)),
+        (
+            "Left once those are done",
+            _work(b, b.points[-1] - b.ready_points, b.issues[-1] - b.ready_issues),
+        ),
+    ]
+    if b.closed_since:
+        # Monday looks back to Friday, so "yesterday" would be wrong.
+        one_day = b.closed_since == b.days[int(b.xs[-1])] - timedelta(1)
+        when = "yesterday" if one_day else f"since {b.closed_since:%A}"
+        closed = _work(b, b.closed_points, b.closed_issues)
+        figures.insert(0, (f"Closed {when}", closed))
+    return figures
+
+
 def render(b: Burndown) -> bytes:
     # Figure instead of pyplot: pyplot keeps global state and isn't thread-safe.
-    figure = Figure(figsize=(12, 7), dpi=150, facecolor=SURFACE)
-    points = figure.add_axes((0.06, 0.37, 0.84, 0.44))
+    figure = Figure(figsize=(12, 8), dpi=150, facecolor=SURFACE)
+    points = figure.add_axes((0.06, 0.324, 0.84, 0.385))
     if any(b.points):
         _panel(points, b, "Story points", b.points, large=True)
-        issues = figure.add_axes((0.06, 0.09, 0.84, 0.15))
+        issues = figure.add_axes((0.06, 0.079, 0.84, 0.131))
         _panel(issues, b, "Issues", b.issues, large=False)
     else:  # Nothing is estimated, so issues are all there is to show.
-        points.set_position((0.06, 0.09, 0.84, 0.72))
+        points.set_position((0.06, 0.079, 0.84, 0.63))
         _panel(points, b, "Issues", b.issues, large=True)
 
     for n, growth in b.added.items():
@@ -78,7 +97,7 @@ def render(b: Burndown) -> bytes:
     # A "$" in a sprint name would otherwise start a formula.
     figure.text(
         0.06,
-        0.925,
+        0.934,
         headline(b),
         color=INK,
         family=FONT,
@@ -86,7 +105,12 @@ def render(b: Burndown) -> bytes:
         weight="bold",
         parse_math=False,
     )
-    figure.text(0.06, 0.885, details(b), color=MUTED, family=FONT, fontsize=12.5)
+    figure.text(0.06, 0.899, details(b), color=MUTED, family=FONT, fontsize=12.5)
+    for x, (label, value) in zip((0.06, 0.34, 0.62), standup(b), strict=False):
+        figure.text(
+            x, 0.845, label, color=MUTED, family=FONT, fontsize=11, parse_math=False
+        )
+        figure.text(x, 0.806, value, color=INK, family=FONT, fontsize=16, weight="bold")
 
     out = BytesIO()
     figure.savefig(out, format="png")
@@ -168,6 +192,15 @@ def _panel(
     ax.tick_params(
         length=0, labelcolor=MUTED, labelsize=11, labelfontfamily=FONT, pad=7
     )
+
+
+def _short(name: str) -> str:
+    return name if len(name) <= 32 else name[:31] + "…"
+
+
+def _work(b: Burndown, points: float, issues: int) -> str:
+    count = _count(issues, "issue")
+    return f"{_count(points, 'point')} · {count}" if any(b.points) else count
 
 
 def _count(number: float, noun: str) -> str:

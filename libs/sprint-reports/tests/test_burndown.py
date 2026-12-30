@@ -138,3 +138,40 @@ def test_empty_sprint():
 def test_now_needs_a_time_zone():
     with pytest.raises(ValueError, match="time zone"):
         run(now=datetime(2026, 1, 6))
+
+
+def closed(b):
+    return b.closed_since and (b.closed_since.day, b.closed_points, b.closed_issues)
+
+
+def test_closed_yesterday_leaves_out_today_and_older_work():
+    work = [done_on("A", 1, 6), done_on("B", 2, 7), done_on("C", 4, 8)]
+    assert closed(run(*work, now=at(8, 13))) == (7, 2, 1)
+
+
+def test_monday_covers_friday_and_the_weekend():
+    work = [done_on("A", 1, 8), done_on("B", 2, 9), done_on("C", 4, 11)]
+    assert closed(run(*work, now=at(12))) == (9, 6, 2)
+
+
+def test_first_sprint_day_has_no_previous_day():
+    assert closed(run(done_on("A", 1, 5), now=at(5, 13))) is None
+
+
+def test_reopened_work_is_not_closed():
+    changes = (Change(at(6), "status", TODO), Change(at(6, 15), "status", DONE))
+    assert closed(run(Issue("A", OLD, TODO, 3, changes=changes), now=at(7))) == (
+        6,
+        0,
+        0,
+    )
+
+
+def test_ready_work():
+    b = run(
+        Issue("A", OLD, "4", 3, status_name="Ready for QA"),
+        Issue("B", OLD, "4", None, status_name="READY FOR QA"),
+        Issue("C", OLD, TODO, 5, status_name="To do"),
+        now=at(6),
+    )
+    assert (b.ready_points, b.ready_issues) == (3, 2)

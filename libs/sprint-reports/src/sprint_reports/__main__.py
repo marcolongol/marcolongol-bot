@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import Jira, JiraError, details, headline, render
+from . import Jira, JiraError, details, headline, render, standup
 
 if len(sys.argv) != 4:
     sys.exit(__doc__)
@@ -22,4 +22,5 @@ if not reports:
 for number, report in enumerate(reports, 1):
     file = folder / f"burndown-{number}.png"
     file.write_bytes(render(report))
-    print(headline(report), details(report), file, sep="\n")
+    print(headline(report), details(report), sep="\n")
+    print(*(f"{label}: {value}" for label, value in standup(report)), file, sep="\n")

@@ -33,7 +33,9 @@ class Jira:
         )
         self._session.mount("https://", HTTPAdapter(max_retries=retry))
 
-    def burndowns(self, board_id: int, now: datetime) -> list[Burndown]:
+    def burndowns(
+        self, board_id: int, now: datetime, ready_status: str = "Ready for QA"
+    ) -> list[Burndown]:
         """One burndown per active sprint. Days are cut in now's time zone."""
         sprints = self._active_sprints(board_id)
         if not sprints:
@@ -55,6 +57,7 @@ class Jira:
                 self._issues(config["filter"]["id"], s.id, points_field),
                 done,
                 now,
+                ready_status,
             )
             for s in sprints
         ]
@@ -94,6 +97,7 @@ class Jira:
                 key=i["key"],
                 created=_time(i["fields"]["created"]),
                 status=i["fields"]["status"]["id"],
+                status_name=i["fields"]["status"]["name"],
                 points=i["fields"].get(points_field) if points_field else None,
                 changes=tuple(sorted(changes.get(i["id"], []), key=lambda c: c.at)),
             )
