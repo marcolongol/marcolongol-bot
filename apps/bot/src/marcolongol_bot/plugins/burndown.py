@@ -1,9 +1,8 @@
 import os
 from collections.abc import Iterator
 from datetime import datetime, timedelta
-from io import BytesIO
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 from errbot import BotPlugin, botcmd
@@ -168,19 +167,14 @@ class Burndown(BotPlugin):
             path = Path(self.bot_config.BOT_DATA_DIR) / f"burndown-{number}.png"
             path.write_bytes(png)
             self.send(to, f"{text}\n\nChart saved to {path}")
-        elif webex := getattr(self._bot, "webex_teams_api", None):
-            # Errbot can only send a file on its own. This keeps both in one message.
-            with TemporaryDirectory() as folder:
-                path = Path(folder) / "burndown.png"
-                path.write_bytes(png)
-                webex.messages.create(
-                    roomId=to.room.id, markdown=text, files=[str(path)]
-                )
-        else:
-            self.send(to, text)
-            self.send_stream_request(
-                to, BytesIO(png), "burndown.png", len(png), "image/png"
-            )
+            return
+        self.send(to, text)
+        # The Webex backend uploads by file name, later, and closes the file when done.
+        # Closing deletes it.
+        file = NamedTemporaryFile(prefix="burndown-", suffix=".png")  # noqa: SIM115
+        file.write(png)
+        file.seek(0)
+        self.send_stream_request(to, file, "burndown.png", len(png), "image/png")
 
     def _links(self) -> list[dict[str, Any]]:
         return list(self.values())

@@ -8,7 +8,7 @@ from queue import Empty
 from unittest.mock import Mock, patch
 
 import pytest
-from errbot.backends.base import Message
+from errbot.backends.base import Message, Stream
 from errbot.backends.test import (
     TestBackend,
     TestBot,
@@ -254,19 +254,19 @@ def test_links_survive_a_restart(chat):
     assert saved.get("team")["name"] == "payments"
 
 
-def test_webex_gets_text_and_chart_in_one_message(chat, monkeypatch):
-    sent = []
+def test_the_upload_file_lasts_until_the_backend_closes_it(chat, monkeypatch):
+    # The Webex backend reads the file by name on another thread, then closes it.
+    streams = []
 
-    def create(roomId, markdown, files):
-        sent.append((roomId, markdown, Path(files[0]).read_bytes()))
+    def request(to, file, *rest):
+        streams.append(Stream(to, file, *rest))
 
-    webex = Mock(**{"messages.create": create})
-    monkeypatch.setattr(chat.plugin._bot, "webex_teams_api", webex, raising=False)
-    space = Mock(**{"room.id": "space-1"})
-    chat.plugin._post(space, {"board": 12, "name": "payments"})
-    [(room, text, png)] = sent
-    assert room == "space-1" and "ideal line" in text
-    assert png.startswith(b"\x89PNG")
+    monkeypatch.setattr(chat.plugin, "send_stream_request", request)
+    chat.plugin._send_chart(TestPerson(ADMIN), "text", b"\x89PNG", 1)
+    path = Path(streams[0].raw.name)
+    assert path.read_bytes() == b"\x89PNG"
+    streams[0].close()
+    assert not path.exists()
 
 
 def test_sending_trouble_stays_out_of_the_chat(chat, monkeypatch):
