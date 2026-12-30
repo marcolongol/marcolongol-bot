@@ -44,11 +44,16 @@ plain answer and a scheduled post is skipped.
 
 ## Burndown rules
 
-- **Done** means the issue is in the board's last column.
+- **Done** means the issue is in the board's last column that has statuses, as Jira defines it.
 - History is rebuilt from Jira's issue changelog. There are no daily snapshots.
 - Subtasks are excluded.
 - Unestimated issues count as 0 points, and the report says how many there are.
-- Scope added mid-sprint raises the line and is marked on the chart.
+- Work finished before the sprint started isn't counted.
+- Scope added mid-sprint, including raised estimates, raises the line and is marked on the
+  chart.
+- "Ahead" or "behind" compares the work left with the ideal line at that moment, which
+  falls evenly through each workday.
+- If nothing is estimated, the report shows issues only.
 - The ideal line runs from the points committed at sprint start to 0 at sprint end, and
   stays flat on weekends. There is no holiday calendar.
 
@@ -88,9 +93,9 @@ Errbot is the chat abstraction. Don't add another provider interface on top of i
 - `/rest/agile/1.0/board/{boardId}/configuration`: columns, their statuses and the
   estimation field, so nothing is hardcoded
 - `/rest/agile/1.0/board/{boardId}/sprint?state=active`
-- `/rest/agile/1.0/board/{boardId}/sprint/{sprintId}/issue`
-- `/rest/api/3/issue/{issueIdOrKey}/changelog`, or `POST /rest/api/3/changelog/bulkfetch`
-  for many issues (a read, despite the `POST`)
+- `/rest/software/1.0/board/{boardId}/sprint/{sprintId}/issue`. The older `/rest/agile/1.0`
+  version stops working on 30 January 2027.
+- `POST /rest/api/3/changelog/bulkfetch` (a read, despite the `POST`)
 
 ## Deployment (planned)
 
@@ -119,7 +124,7 @@ default. Every project is versioned independently:
 
 1. **Docs** (done).
 2. **Scaffold** (done): flake, Nx workspace, both Python projects, Helm chart, all with CLIs.
-3. **Burndown library:** calculation tested on made-up changelogs, then the chart.
+3. **Burndown library:** built and tested on made-up data; still to compare with a real board.
 4. **Bot:** commands in Errbot's text mode (`errbot --text`), then in a Webex test space.
 5. **CI, image, Tilt loop and releases.** The owner then announces the switch to pull requests.
 6. **Deploy** from `homelab-cluster`, once the blocker above is cleared.

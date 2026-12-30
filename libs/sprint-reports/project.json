@@ -45,6 +45,14 @@
       },
       "cache": true
     },
+    "typecheck": {
+      "executor": "@nxlv/python:run-commands",
+      "options": {
+        "command": "uv run mypy --strict src",
+        "cwd": "{projectRoot}"
+      },
+      "cache": true
+    },
     "format": {
       "executor": "@nxlv/python:ruff-format",
       "outputs": [],

@@ -48,6 +48,9 @@ Thumbs.db
 .direnv
 result
 
+# Credentials for local runs
+.env
+
 # Python
 .venv
 __pycache__

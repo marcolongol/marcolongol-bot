@@ -6,9 +6,9 @@ Rules for coding agents. Read [PROJECT.md](PROJECT.md) for goals, scope and arch
 
 Don't add a `CLAUDE.md`: Claude Code reads `AGENTS.md` only when there is none.
 
-**Current state: scaffold only.** The flake, Nx workspace, two Python projects (with the
-generator's sample `hello` module) and the Helm chart exist. There is no bot or report
-code, Dockerfile, Tiltfile or CI yet.
+**Current state:** `libs/sprint-reports` works on made-up data but hasn't been compared with
+a real board. `apps/bot` holds only the generator's sample `hello` module. There is no
+container image, Tiltfile or CI yet.
 
 ## Hard rules
 
@@ -82,9 +82,12 @@ generators run there.
 - Every non-trivial piece of logic ships with tests.
 - Comments are one line and say why, not what.
 
+- Loosen `nx run <project>:add` version ranges that conflict with Errbot's exact pins, such
+  as `requests==2.32.5`.
+
 ## Before handing back
 
-- `pnpm nx run-many -t lint test build helm-lint helm-template`
+- `pnpm nx run-many -t lint typecheck test build helm-lint helm-template`
 - `pnpm nx format:check` and `nix fmt -- --check .`
 - Look at the rendered PNG after any chart change.
 - Check that links resolve, the docs agree with each other and nothing private slipped in.

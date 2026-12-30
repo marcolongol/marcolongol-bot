@@ -27,7 +27,10 @@ version = "0.0.0"
 description = "Sprint burndown data and charts from Jira"
 requires-python = ">=3.13,<3.14"
 readme = "README.md"
-dependencies = [ ]
+dependencies = [
+ "matplotlib>=3.11.2",
+ "requests>=2.32.5",
+]
 
 [build-system]
 requires = [ "uv_build>=0.8.9,<0.9.0" ]
