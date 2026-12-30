@@ -2,5 +2,5 @@ apiVersion: v2
 name: marcolongol-bot
 description: Chat bot that helps software teams keep track of their work
 type: application
-version: 0.0.1
-appVersion: '0.0.1'
+version: 0.0.2
+appVersion: '0.0.2'

@@ -1,3 +1,13 @@
+## 0.0.2 (2026-12-30)
+
+### 🚀 Features
+
+- **bot:** show a board only in the space it's linked in ([18e559d](https://github.com/marcolongol/marcolongol-bot/commit/18e559d))
+
+### ❤️ Thank You
+
+- Lucas Marcolongo @marcolongol
+
 ## 0.0.1 (2026-12-30)
 
 ### 🚀 Features

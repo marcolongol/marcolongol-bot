@@ -36,7 +36,7 @@ sprint-reports = { workspace = true }
 
 [project]
 name = "marcolongol-bot"
-version = "0.0.1"
+version = "0.0.2"
 description = "Chat bot that helps software teams keep track of their work"
 requires-python = ">=3.13,<3.14"
 readme = "README.md"
