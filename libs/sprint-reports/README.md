@@ -5,10 +5,26 @@ from Jira. Rules for agents: [AGENTS.md](AGENTS.md).
 
 ```python
 jira = Jira("https://example.atlassian.net", email, token)
-for report in jira.burndowns(board_id, datetime.now(ZoneInfo("Europe/London"))):
+for sprint in jira.active_sprints(board_id):
+    report = burndown(sprint, datetime.now(ZoneInfo("Europe/London")))
     print(headline(report), details(report))
     png = render(report)
 ```
+
+## Where things go
+
+| File          | Holds                                                       |
+| ------------- | ----------------------------------------------------------- |
+| `sprint.py`   | A sprint's data: issues with their history, and what's done |
+| `jira.py`     | Reads that data from Jira                                   |
+| `burndown.py` | Calculates the burndown from it                             |
+| `text.py`     | Headline and other wording                                  |
+| `style.py`    | The look every chart shares                                 |
+| `chart.py`    | Draws the burndown, one function per part                   |
+
+A new report gets its own calculation and drawing files and reuses `sprint.py`, `jira.py`
+and `style.py`. To add or remove something in the burndown chart, add or remove its function
+in `render`.
 
 ## Try it on a real board
 

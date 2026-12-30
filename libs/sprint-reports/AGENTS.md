@@ -5,8 +5,9 @@ See the root `AGENTS.md` for general rules and `PROJECT.md` for the burndown rul
 
 - **Never import Errbot or a chat SDK.** The caller gets data and PNG bytes and decides
   how to send them.
-- Keep three parts separate: fetching from Jira, calculating, drawing. The calculation is
-  pure: no network, no clock (pass "now" in), so tests need no mocks.
+- Keep three parts separate: fetching from Jira, calculating, drawing. `jira.py` returns
+  sprint data and knows nothing about reports. The calculation is pure: no network, no clock
+  (pass "now" in), so tests need no mocks. `README.md` lists what goes in which file.
 - Read columns, statuses and the estimation field from the board configuration. Never
   hardcode a status name or custom field ID.
 - Handle Jira's pagination and rate limits (HTTP 429 with `Retry-After`).

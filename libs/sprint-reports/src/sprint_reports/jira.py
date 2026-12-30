@@ -9,7 +9,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-from .burndown import Burndown, Change, Issue, Sprint, burndown
+from .sprint import Change, Issue, Sprint
 
 
 class JiraError(Exception):
@@ -33,11 +33,11 @@ class Jira:
         )
         self._session.mount("https://", HTTPAdapter(max_retries=retry))
 
-    def burndowns(
-        self, board_id: int, now: datetime, ready_status: str = "Ready for QA"
-    ) -> list[Burndown]:
-        """One burndown per active sprint. Days are cut in now's time zone."""
-        sprints = self._active_sprints(board_id)
+    def active_sprints(self, board_id: int) -> list[Sprint]:
+        # Not paginated: a page holds 50, far more than any board runs at once.
+        sprints = self._call(
+            "GET", f"/rest/agile/1.0/board/{board_id}/sprint", {"state": "active"}
+        )["values"]
         if not sprints:
             return []
         config = self._call("GET", f"/rest/agile/1.0/board/{board_id}/configuration")
@@ -46,35 +46,25 @@ class Jira:
             for column in config["columnConfig"]["columns"]
         ]
         # Jira treats the last column with statuses as the done column.
-        done: set[str] = next((c for c in reversed(columns) if c), set())
+        done = frozenset(next((c for c in reversed(columns) if c), ()))
         # Boards can also count issues (no field) or estimate time (a built-in field).
         points_field = config.get("estimation", {}).get("field", {}).get("fieldId")
         if points_field and not points_field.startswith("customfield_"):
             points_field = None
         return [
-            burndown(
-                s,
-                self._issues(config["filter"]["id"], s.id, points_field),
-                done,
-                now,
-                ready_status,
+            Sprint(
+                name=s["name"],
+                start=_time(s["startDate"]),
+                end=_time(s["endDate"]),
+                issues=self._issues(config["filter"]["id"], s["id"], points_field),
+                done=done,
             )
             for s in sprints
         ]
 
-    def _active_sprints(self, board_id: int) -> list[Sprint]:
-        # Not paginated: a page holds 50, far more than any board runs at once.
-        page = self._call(
-            "GET", f"/rest/agile/1.0/board/{board_id}/sprint", {"state": "active"}
-        )
-        return [
-            Sprint(s["id"], s["name"], _time(s["startDate"]), _time(s["endDate"]))
-            for s in page["values"]
-        ]
-
     def _issues(
         self, filter_id: str, sprint_id: int, points_field: str | None
-    ) -> list[Issue]:
+    ) -> tuple[Issue, ...]:
         fields = ["status", "created", "issuetype", *filter(None, [points_field])]
         found = [
             issue
@@ -92,7 +82,7 @@ class Jira:
             if not issue["fields"]["issuetype"]["subtask"]
         ]
         changes = self._changes([i["id"] for i in found], sprint_id, points_field)
-        return [
+        return tuple(
             Issue(
                 key=i["key"],
                 created=_time(i["fields"]["created"]),
@@ -102,7 +92,7 @@ class Jira:
                 changes=tuple(sorted(changes.get(i["id"], []), key=lambda c: c.at)),
             )
             for i in found
-        ]
+        )
 
     def _changes(
         self, issue_ids: list[str], sprint_id: int, points_field: str | None

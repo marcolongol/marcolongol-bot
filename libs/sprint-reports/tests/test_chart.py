@@ -3,17 +3,18 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from sprint_reports import details, headline, render, standup
-from sprint_reports.burndown import Issue, Sprint, burndown
+from sprint_reports import burndown, details, headline, render, standup
+from sprint_reports.sprint import Issue, Sprint
 
 TZ = ZoneInfo("UTC")
 START = datetime(2026, 1, 5, tzinfo=TZ)
 
 
 def make(points=(10,), status="1", name="Sprint 42", days=12, now=2.5):
-    issues = [Issue(str(i), START, status, p) for i, p in enumerate(points)]
-    sprint = Sprint(7, name, START, START + timedelta(days))
-    return burndown(sprint, issues, {"5"}, START + timedelta(now))
+    issues = tuple(Issue(str(i), START, status, p) for i, p in enumerate(points))
+    end = START + timedelta(days)
+    sprint = Sprint(name, START, end, issues, frozenset({"5"}))
+    return burndown(sprint, START + timedelta(now))
 
 
 def test_headline():
@@ -77,7 +78,7 @@ def test_renders_a_png(b):
 @pytest.mark.parametrize("now", [2.5, 11.9])
 def test_renders_ready_work_anywhere_on_the_chart(left, now):
     ready = Issue("A", START, "2", left, status_name="Ready for QA")
-    sprint = Sprint(7, "S", START, START + timedelta(12))
-    b = burndown(sprint, [ready], {"5"}, START + timedelta(now))
-    assert b.ready_points == left
+    sprint = Sprint("S", START, START + timedelta(12), (ready,), frozenset({"5"}))
+    b = burndown(sprint, START + timedelta(now))
+    assert b.ready.points == left
     assert render(b).startswith(b"\x89PNG")

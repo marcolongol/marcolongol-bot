@@ -6,7 +6,7 @@ from unittest.mock import Mock
 import pytest
 import requests
 
-from sprint_reports import Jira, JiraError
+from sprint_reports import Jira, JiraError, burndown
 
 NOW = datetime(2026, 1, 7, 12, tzinfo=UTC)
 JAN_6 = 1767700800  # noon UTC, in epoch seconds
@@ -114,13 +114,14 @@ def jira(monkeypatch):
 
 
 def test_reads_a_board(jira):
-    [b] = jira(answers()).burndowns(1, NOW)
+    [sprint] = jira(answers()).active_sprints(1)
+    b = burndown(sprint, NOW)
     # Issue 1 is done on the 6th. Issue 2 joins that day with 2 points, 5 since today.
     assert b.points == [3, 3, 2, 5]
     assert b.added == {2: 2, 3: 3}
-    assert b.total_issues == 2  # the subtask is left out
+    assert b.total.issues == 2  # the subtask is left out
     # Issue 1 is done, so its status name doesn't count.
-    assert (b.ready_points, b.ready_issues) == (5, 1)
+    assert (b.ready.points, b.ready.issues) == (5, 1)
     tokens = [
         (kw.get("params") or kw.get("json") or {}).get("nextPageToken")
         for _, _, kw in jira.sent
@@ -130,7 +131,7 @@ def test_reads_a_board(jira):
 
 
 def test_no_active_sprint(jira):
-    assert jira(answers(sprint=[{"values": []}])).burndowns(1, NOW) == []
+    assert jira(answers(sprint=[{"values": []}])).active_sprints(1) == []
 
 
 @pytest.mark.parametrize(
@@ -143,15 +144,16 @@ def test_no_active_sprint(jira):
 def test_board_without_story_points(jira, estimation):
     replies = answers()
     replies["configuration"][0]["estimation"] = estimation
-    [b] = jira(replies).burndowns(1, NOW)
-    assert (b.total_points, b.total_issues) == (0, 2)
+    [sprint] = jira(replies).active_sprints(1)
+    b = burndown(sprint, NOW)
+    assert (b.total.points, b.total.issues) == (0, 2)
 
 
 def test_errors_hide_the_response_and_credentials(monkeypatch):
     reply = Mock(ok=False, status_code=401, text="private details")
     monkeypatch.setattr(requests.Session, "request", lambda *a, **k: reply)
     with pytest.raises(JiraError) as error:
-        Jira("https://jira.example", "me", "secret").burndowns(1, NOW)
+        Jira("https://jira.example", "me", "secret").active_sprints(1)
     assert "401" in str(error.value)
     assert "private" not in str(error.value) and "secret" not in str(error.value)
 

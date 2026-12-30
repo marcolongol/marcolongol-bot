@@ -1,11 +1,13 @@
 """All data is made up. The sprint runs Monday 5 to Friday 16 January 2026."""
 
+from dataclasses import replace
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from sprint_reports.burndown import Change, Issue, Sprint, burndown
+from sprint_reports import burndown
+from sprint_reports.sprint import Change, Issue, Sprint
 
 TZ = ZoneInfo("America/New_York")
 TODO, DONE = "1", "5"
@@ -15,12 +17,12 @@ def at(day: int, hour: int = 12, month: int = 1) -> datetime:
     return datetime(2026, month, day, hour, tzinfo=TZ)
 
 
-SPRINT = Sprint(7, "Sprint 42", at(5, 9), at(16, 17))
+SPRINT = Sprint("Sprint 42", at(5, 9), at(16, 17), (), frozenset({DONE}))
 OLD = at(1)
 
 
 def run(*issues, now, sprint=SPRINT):
-    return burndown(sprint, issues, {DONE}, now)
+    return burndown(replace(sprint, issues=issues), now)
 
 
 def done_on(key, points, day):
@@ -33,7 +35,7 @@ def test_finished_work_leaves_on_the_day_it_was_done():
     assert b.xs == [0, 1, 2, 2.5]
     assert b.points == [8, 8, 5, 5]
     assert b.issues == [2, 2, 1, 1]
-    assert (b.total_points, b.total_issues, b.added) == (8, 2, {})
+    assert (b.total.points, b.total.issues, b.added) == (8, 2, {})
 
 
 def test_reopened_issue_comes_back():
@@ -71,13 +73,13 @@ def test_removed_issue_stays_in_past_days():
     gone = Issue("A", OLD, TODO, 3, False, (Change(at(6), "in_sprint", True),))
     b = run(gone, Issue("B", OLD, TODO, 1), now=at(7))
     assert b.points == [4, 4, 1, 1]
-    assert b.total_points == 1
+    assert b.total.points == 1
 
 
 def test_work_done_before_the_sprint_is_ignored():
     b = run(done_on("A", 3, 2), Issue("B", OLD, TODO, 1), now=at(5))
     assert b.points == [1, 1]
-    assert (b.total_points, b.total_issues) == (1, 1)
+    assert (b.total.points, b.total.issues) == (1, 1)
 
 
 def test_unestimated_issues_count_as_zero_points():
@@ -107,7 +109,7 @@ def test_overdue_sprint_keeps_going_at_zero_ideal():
 def test_weekend_only_sprint_and_midnight_end():
     b = run(
         Issue("A", OLD, TODO, 2),
-        sprint=Sprint(7, "Hack", at(10, 0), at(12, 0)),
+        sprint=replace(SPRINT, start=at(10, 0), end=at(12, 0)),
         now=at(10),
     )
     assert [d.day for d in b.days] == [10, 11]
@@ -124,7 +126,7 @@ def test_days_are_cut_in_the_given_time_zone():
 def test_daylight_saving_change_keeps_one_step_per_day():
     b = run(
         Issue("A", OLD, TODO, 3),
-        sprint=Sprint(7, "Spring", at(2, 9, 3), at(13, 17, 3)),
+        sprint=replace(SPRINT, start=at(2, 9, 3), end=at(13, 17, 3)),
         now=at(10, 12, 3),
     )
     assert b.xs == [0, 1, 2, 3, 4, 5, 6, 7, 8, 8.5]
@@ -141,7 +143,7 @@ def test_now_needs_a_time_zone():
 
 
 def closed(b):
-    return b.closed_since and (b.closed_since.day, b.closed_points, b.closed_issues)
+    return b.closed_since and (b.closed_since.day, b.closed.points, b.closed.issues)
 
 
 def test_closed_yesterday_leaves_out_today_and_older_work():
@@ -174,4 +176,4 @@ def test_ready_work():
         Issue("C", OLD, TODO, 5, status_name="To do"),
         now=at(6),
     )
-    assert (b.ready_points, b.ready_issues) == (3, 2)
+    assert (b.ready.points, b.ready.issues) == (3, 2)
