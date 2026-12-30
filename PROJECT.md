@@ -116,8 +116,8 @@ Errbot is the chat abstraction. Don't add another provider interface on top of i
 
 - This repo builds the image and the Helm chart and publishes both to GHCR.
 - The separate `homelab-cluster` repo deploys them with Flux, in the bot's own namespace,
-  with SOPS secrets and one replica.
-- A network policy allows only DNS, Jira and Webex.
+  with settings from 1Password, hourly volume backups and one replica.
+- There is no network policy, like the other apps there. The bot accepts no connections.
 - The bot stays separate from OpenClaw, n8n and other personal automation.
 
 **Blocker for going live, not for development:** the owner must confirm that the employer
