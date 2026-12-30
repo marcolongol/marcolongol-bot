@@ -9,7 +9,7 @@
     "@nx/docker": "24.2.1",
     "@nxlv/python": "23.6.0",
     "nx": "24.2.1",
-    "prettier": "~3.6.2"
+    "prettier": "~3.10.0"
   },
   "packageManager": "pnpm@12.9.0"
 }
