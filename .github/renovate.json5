@@ -1,0 +1,44 @@
+// Renovate runs from .github/workflows/renovate.yml, which calls the shared
+// workflow in marcolongol/.github.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'github>marcolongol/.github:default.json5',
+    // Minor, patch, pin and digest updates merge once the required Check
+    // passes; majors wait for review
+    'github>marcolongol/.github:automerge-minor.json5',
+    // The weekly refresh of every lock file waits for review: CI doesn't use
+    // the flake
+    'github>marcolongol/.github:nix.json5',
+  ],
+
+  packageRules: [
+    {
+      description: "Errbot doesn't declare support for newer Python versions",
+      matchPackageNames: ['python'],
+      allowedVersions: '<3.14',
+    },
+    {
+      description: 'Errbot pins exact versions of other packages, and we replace its storage until errbot#1790 ships',
+      matchPackageNames: ['errbot'],
+      automerge: false,
+    },
+    {
+      description: 'Pinned to a commit in flake.nix and the Dockerfile, which must match; update both by hand',
+      matchDepNames: ['errbot-webex'],
+      enabled: false,
+    },
+    {
+      description: "Nx minors and majors ship migrations Renovate can't run; use nx migrate",
+      groupName: 'nx',
+      matchPackageNames: ['nx', '@nx/**', '@nxlv/python'],
+      matchUpdateTypes: ['minor', 'major'],
+      automerge: false,
+    },
+    {
+      description: 'uv in the image and in CI move together',
+      groupName: 'uv',
+      matchPackageNames: ['ghcr.io/astral-sh/uv', 'astral-sh/uv'],
+    },
+  ],
+}

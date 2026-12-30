@@ -82,6 +82,8 @@ generators run there.
 - Python 3.13. Errbot doesn't declare support for newer versions.
 - Errbot pins exact versions of some packages, such as `requests` and `jinja2`. Both
   projects must resolve together with those pins.
+- Renovate updates dependencies with the shared presets from `marcolongol/.github`. Put only
+  repo-specific rules in `.github/renovate.json5`.
 - Every non-trivial piece of logic ships with tests.
 - Comments are one line and say why, not what.
 
