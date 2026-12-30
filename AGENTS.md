@@ -8,7 +8,7 @@ Don't add a `CLAUDE.md`: Claude Code reads `AGENTS.md` only when there is none.
 
 **Current state:** `libs/sprint-reports` works on a real board. `apps/bot` works in Errbot's
 text mode and has posted a chart to a Webex test space. The image, chart and Tilt loop work on k3d.
-CI is written but hasn't run on GitHub, and there is no release workflow yet.
+CI and the release workflow are written; nothing has been released yet.
 
 ## Hard rules
 
@@ -36,7 +36,8 @@ CI is written but hasn't run on GitHub, and there is no release workflow yet.
 - Conventional Commits with the project as scope: `feat(bot): …`, `fix(sprint-reports): …`.
   They drive versions and changelogs.
 - Stage files by name, not with `git add -A`.
-- Run `nx release` only with `--dry-run`: a real run commits, tags and pushes to GitHub.
+- Run `nx release` only with `--dry-run`: a real run commits, tags, pushes and publishes. Real
+  releases go through the Release workflow, started by the owner.
 
 ## Decisions
 

@@ -123,7 +123,7 @@ Errbot is the chat abstraction. Don't add another provider interface on top of i
 **Blocker for going live, not for development:** the owner must confirm that the employer
 allows a Jira token and sprint data on personal infrastructure.
 
-## Releases (planned)
+## Releases
 
 `nx release` with conventional commits, as in `marcolongo.dev`: `{projectName}@{version}`
 tags, a changelog and GitHub release per project, and a manual workflow that dry-runs by
@@ -141,8 +141,7 @@ default. Every project is versioned independently:
 2. **Scaffold** (done): flake, Nx workspace, both Python projects, Helm chart, all with CLIs.
 3. **Burndown library:** done, and matches Jira on a real board.
 4. **Bot:** works in Errbot's text mode; being tried in a Webex test space.
-5. **CI, image, Tilt loop and releases:** the image and Tilt loop work; CI runs once pushed;
-   releases are next. The owner then announces the switch to pull requests.
+5. **CI, image, Tilt loop and releases** (done, first release pending). The owner then announces the switch to pull requests.
 6. **Deploy** from `homelab-cluster`, once the blocker above is cleared.
 
 ## Risks

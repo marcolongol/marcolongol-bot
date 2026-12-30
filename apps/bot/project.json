@@ -106,6 +106,10 @@
   "release": {
     "version": {
       "versionActions": "@nxlv/python/release/version-actions"
+    },
+    "docker": {
+      "registryUrl": "ghcr.io",
+      "repositoryName": "marcolongol/marcolongol-bot"
     }
   }
 }

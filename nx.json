@@ -6,6 +6,11 @@
     "production": ["default"],
     "sharedGlobals": []
   },
+  "targetDefaults": {
+    "nx-release-publish": {
+      "dependsOn": []
+    }
+  },
   "plugins": [
     {
       "plugin": "@nxlv/python",
@@ -46,7 +51,13 @@
       },
       "app": {
         "projects": ["bot"],
-        "projectsRelationship": "independent"
+        "projectsRelationship": "independent",
+        "docker": {
+          "groupPreVersionCommand": "pnpm nx run bot:docker:build",
+          "versionSchemes": {
+            "production": "{versionActionsVersion}"
+          }
+        }
       },
       "charts": {
         "projects": ["tag:helm-chart"],

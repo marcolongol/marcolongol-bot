@@ -25,6 +25,8 @@ FROM scratch AS webex
 ADD https://github.com/marksull/err-backend-cisco-webex-teams.git#675c480dae283473dc795a85db1522174bfe0c66 /
 
 FROM ${PYTHON_IMAGE}
+# Links the package to this repo on GHCR.
+LABEL org.opencontainers.image.source=https://github.com/marcolongol/marcolongol-bot
 RUN useradd --uid 1000 --no-create-home bot && install -d -o bot -g bot /data
 COPY --from=webex /CiscoWebexTeams.py /CiscoWebexTeams.plug /LICENSE /app/webex/
 COPY --from=build /app/.venv /app/.venv
